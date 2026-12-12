@@ -26,6 +26,10 @@ plt.rcParams.update({
     "axes.edgecolor": "#94A3B8", "axes.linewidth": 0.7, "pdf.fonttype": 42, "savefig.dpi": 300,
 })
 
+import sys as _sys  # noqa: E402
+_sys.path.insert(0, str(Path(__file__).resolve().parent.parent / 'journal' / 'analysis'))
+from figstyle import *  # noqa: E402,F401,F403  shared journal style (overrides the local palette)
+
 
 def avg(*v):
     return sum(v) / len(v)
@@ -33,18 +37,18 @@ def avg(*v):
 
 # (label, params M, CDF, DFDC, DFDCP, label offset in points)
 bench = [
-    ("Xception / CORE", 20.81, avg(73.65, 70.77, 73.74), (5, -1)),
-    ("F3Net", 20.81, avg(73.52, 70.21, 73.54), (5, -6)),
-    ("FFD", 20.81, avg(74.35, 70.29, 74.26), (-5, 1)),
-    ("SRM", 20.81, avg(75.52, 69.95, 74.08), (5, 3)),
-    ("SPSL", 20.81, avg(76.50, 70.40, 74.08), (5, 0)),
+    ("Xception / CORE", 20.81, avg(73.65, 70.77, 73.74), (5, 0)),
+    ("F3Net", 20.81, avg(73.52, 70.21, 73.54), (5, -4)),
+    ("FFD", 20.81, avg(74.35, 70.29, 74.26), (-5, 0)),
+    ("SRM", 20.81, avg(75.52, 69.95, 74.08), (5, -2)),
+    ("SPSL", 20.81, avg(76.50, 70.40, 74.08), (5, 3)),
     ("UCF", 20.81, avg(75.27, 71.91, 75.94), (5, 0)),
-    ("EffNet-B4", 17.55, avg(74.87, 69.55, 72.83), (-5, -7)),
+    ("EffNet-B4", 17.55, avg(74.87, 69.55, 72.83), (-5, -5)),
 ]
 core = avg(74.28, 70.49, 73.41)  # plotted under the shared Xception / CORE label
 
-fig, ax = plt.subplots(figsize=(3.35, 2.05))
-fig.subplots_adjust(left=0.15, right=0.98, top=0.97, bottom=0.19)
+fig, ax = plt.subplots(figsize=(3.35, 2.10))
+fig.subplots_adjust(left=0.15, right=0.98, top=0.97, bottom=0.18)
 ax.set_xscale("log")
 ax.grid(color=GRID, lw=0.45, zorder=0)
 
@@ -57,7 +61,9 @@ ax.scatter(20.81, core, s=18, color=OTHER, edgecolor="white", lw=0.5, zorder=3)
 # same-pipeline EfficientNet-B0 (four seeds)
 ax.scatter(4.01, 75.80, s=22, marker="D", facecolor="white", edgecolor=EFF, lw=0.9, zorder=4)
 ax.scatter(4.01, 76.18, s=22, marker="D", color=EFF, edgecolor="white", lw=0.5, zorder=4)
-ax.annotate("EffNet-B0 / + KD\n(same pipeline)", (4.01, 75.99), xytext=(-6, 0), textcoords="offset points",
+ax.annotate("EffNet-B0 + KD", (4.01, 76.18), xytext=(-6, 1), textcoords="offset points",
+            fontsize=6.2, color=EFF, va="center", ha="right")
+ax.annotate("EffNet-B0", (4.01, 75.80), xytext=(-6, -1), textcoords="offset points",
             fontsize=6.2, color=EFF, va="center", ha="right")
 
 # SFMFNet, quoted from its paper (own protocol, 6.64M parameters; mean 80.07 lies above the axis)
@@ -73,7 +79,7 @@ ax.annotate("", xy=(2.49, 74.30), xytext=(2.49, 71.95),
             arrowprops=dict(arrowstyle="-|>", color=OURS, lw=1.0, mutation_scale=7), zorder=4)
 ax.annotate("MNV4-S baseline", (2.49, 71.69), xytext=(6, -1), textcoords="offset points",
             fontsize=6.2, color=SLATE, va="center")
-ax.annotate("+ KD (ours)", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
+ax.annotate("MNV4-S + KD", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
             fontsize=6.6, color=OURS, fontweight="bold", va="center")
 
 ax.set_xlim(1.45, 60)
@@ -83,6 +89,15 @@ ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 ax.set_xlabel("Backbone parameters (M, log scale)", color=INK, labelpad=2)
 ax.set_ylabel("Mean frame AUROC (%)", color=INK, labelpad=2)
 ax.tick_params(length=2.2, pad=2, colors=SLATE)
+from matplotlib.lines import Line2D
+handles = [
+    Line2D([0], [0], marker="*", ls="none", ms=6.2, mfc=OURS, mec="white", label="MNV4-S + KD (4s)"),
+    Line2D([0], [0], marker="D", ls="none", ms=4.0, mfc=EFF, mec="white", label="Same-pipeline EffB0 (4s)"),
+    Line2D([0], [0], marker="o", ls="none", ms=3.8, mfc=OTHER, mec="white", label="DeepfakeBench (1 run)"),
+]
+ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.56, 0.87), frameon=True,
+          facecolor="white", framealpha=0.92, edgecolor="none", fontsize=5.6,
+          handletextpad=0.25, borderpad=0.25, labelspacing=0.2)
 
 for ext in ("pdf", "png"):
     fig.savefig(HERE / f"fig_icip_pareto.{ext}", pad_inches=0.02)
