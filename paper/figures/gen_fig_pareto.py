@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fig. 3 of the ICIP manuscript: backbone parameters vs. mean frame-level AUROC on CDF, DFDC, DFDCP.
+"""Backbone-size figure: backbone parameters vs. mean frame-level AUROC on CDF, DFDC, DFDCP.
 
 Other detectors: DeepfakeBench (Yan et al., NeurIPS 2023 D&B, arXiv 2307.01426v2, Table 3),
 trained on FF++ c23, frame-level AUC; read cell by cell from the arXiv HTML table on 2026-12-01.
@@ -7,7 +7,7 @@ Parameters: backbone with a binary head, counted in timm (legacy_xception 20.81M
 efficientnet_b0 4.01M, mobilenetv4_conv_small 2.49M).
 Ours and the same-pipeline EfficientNet-B0: mean over four seeds (work/BAKD_eval/paper_results/tables.md,
 work/BAKD_addendum/results/addendum_results.json).
-Run: python gen_fig_icip_pareto.py   (writes fig_icip_pareto.pdf / .png next to this file)"""
+Run: python gen_fig_pareto.py   (writes fig_pareto.pdf / .png next to this file)"""
 from pathlib import Path
 
 import matplotlib
@@ -99,6 +99,6 @@ ax.set_ylabel("Mean frame AUROC (%)", color=INK, labelpad=2)
 ax.tick_params(length=2.2, pad=2, colors=SLATE)
 
 for ext in ("pdf", "png"):
-    fig.savefig(HERE / f"fig_icip_pareto.{ext}", pad_inches=0.02)
+    fig.savefig(HERE / f"fig_pareto.{ext}", pad_inches=0.02)
 plt.close(fig)
-print("wrote fig_icip_pareto.pdf / .png")
+print("wrote fig_pareto.pdf / .png")

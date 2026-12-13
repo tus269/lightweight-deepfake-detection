@@ -4,7 +4,7 @@
 Plain block diagram in the shared journal style (figstyle.py): square boxes, black arrows, grey = frozen teacher,
 blue = trained student, dashed = used in training only. Student stages follow timm `mobilenetv4_conv_small`
 (stem, 2 conv stages, 2 x 6 UIB blocks, 1x1 conv to 960, global pool, 1x1 head conv to 1280).
-Run: python gen_fig_icip_method.py   (writes fig_icip_method.pdf / .png next to this file)"""
+Run: python gen_fig_method.py   (writes fig_method.pdf / .png next to this file)"""
 import sys
 from pathlib import Path
 
@@ -115,5 +115,5 @@ arrow((s5[0] + s5[2], SY - 0.02), (OX, SY - 0.02), dashed=True)
 ax.text((s5[0] + s5[2] + OX) / 2, SY + 0.03, "$Pf_s$", fontsize=FS_S, ha="center", va="bottom")
 
 for ext in ("pdf", "png"):
-    fig.savefig(HERE / f"fig_icip_method.{ext}", pad_inches=0.0)
-print("wrote fig_icip_method.pdf / .png")
+    fig.savefig(HERE / f"fig_method.{ext}", pad_inches=0.0)
+print("wrote fig_method.pdf / .png")

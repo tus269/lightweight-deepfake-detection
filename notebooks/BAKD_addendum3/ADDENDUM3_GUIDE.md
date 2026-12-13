@@ -1,4 +1,4 @@
-# Running the three additions for ICIP
+# Running the three additions of Addendum 3
 
 Pre-specifications (committed before any run): `input/ideas/lightweight-negative-analysis-addendum-2.md` (seed-42 rerun) and `input/ideas/lightweight-negative-analysis-addendum-3.md` (latency, UADFV). All are exploratory; H1–H5 are final.
 

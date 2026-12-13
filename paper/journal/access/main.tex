@@ -325,7 +325,7 @@ S9 adds a second teacher in the logit-only setup: Forensics Adapter (FA)
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=\textwidth]{figures/fig_icip_method.pdf}
+\includegraphics[width=\textwidth]{figures/fig_method.pdf}
 \caption{Registered distillation setup. The frozen GenD teacher runs once on un-augmented frames and caches $z_t$ and $f_t$; the student trains on augmented views, and the projection $P$ (dashed) is used only in training. Ablations set $\beta=0$, $\alpha=0$, or $g=1$; S9 uses Forensics Adapter as teacher.}
 \label{fig:method}
 \end{figure*}
@@ -526,7 +526,7 @@ coincided with a low S1 baseline (Section~\ref{sec:replication}).
 \midrule
 Baseline (E0) & 4 & 97.74 & 77.40 & 72.19 & 76.51 & 75.37 & --- & --- & --- & H1 refuted \\
 + SBI & 3 & 97.23 & 81.62 & 73.94 & 75.77 & 77.11 & $+1.91$ & \ci{0.45}{3.37} & $+0.27$ & inconclusive \\
-BAKD & 4 & 97.05 & 81.41 & \textbf{74.81} & 77.38 & 77.87 & $+2.50$ & \ci{1.50}{3.50} & $+1.75$ & inconclusive \\
+BAKD & 4 & 97.05 & 81.41 & \textbf{74.81} & 77.38 & 77.87 & $+2.50$ & \ci{1.4999}{3.50} & $+1.75$ & inconclusive \\
 + Degradation & 3 & 96.75 & 80.16 & 72.07 & 73.47 & 75.23 & $+0.04$ & \ci{-1.44}{1.51} & $-1.81$ & H3 refuted \\
 + 320 px (upsampled) & 3 & \textbf{98.55} & 80.81 & 73.20 & 76.08 & 76.70 & $+1.50$ & \ci{0.72}{2.28} & $+0.06$ & H3 refuted \\
 KD (gated) & 4 & 97.84 & \textbf{84.16} & 74.61 & \textbf{77.56} & \textbf{78.78} & $\mathbf{+3.41}$ & \ci{\mathbf{2.46}}{\mathbf{4.37}} & $+1.73$ & \textbf{beneficial} \\
@@ -694,7 +694,11 @@ single-seed KD in S1 but above it in S6. The KD contrast keeps its sign
 under four other rules for combining frame scores into a video score.
 
 We take this interval, whose two degrees of freedom come from the
-three sessions, as the primary post-hoc estimate because it uses only full-KD runs with identical code. Less
+three sessions, as the primary post-hoc estimate because it uses only full-KD runs with identical code
+and answers the question a practitioner faces: the gain to expect from
+one new training run. Contrasts within one session answer a narrower
+question, the gain given that session's conditions, and are larger
+(1.8 to 3.2 points in S8 and S9). Less
 conservative summaries, a parametric bootstrap and a model over all 34
 baseline and KD runs, give the same sign with intervals above zero
 (Supplementary Table S15). The point estimates therefore lie between one and two development
@@ -719,7 +723,7 @@ last-epoch checkpoints of the later sessions, which involve no selection,
 do not support this as the main cause of the S1 gain. At the last epoch
 the KD gain still shrinks from about two points in S1 to under one in S6
 and S7, and the S7 baseline still scores above the S1 baseline while KD
-stays level (Supplementary Section S8). The S1 baseline is therefore low
+stays level (Supplementary Section S7). The S1 baseline is therefore low
 at both checkpoints. Nondeterministic GPU kernels and
 carry-over within a Colab virtual machine remain untested causes.
 
@@ -761,9 +765,10 @@ baseline, both ungated variants gain at least as much as gated KD, but
 the differences are within session drift, so the gate showed no benefit
 without being shown to hurt. Label smoothing, trained in S2 beside logit-only KD, gains about one
 point with an interval that includes zero, against about three for
-logit-only KD. This favours teacher-specific soft targets over generic
-ones, but we did not test the difference between the two arms
-directly. The same
+logit-only KD. A post-hoc seed-paired contrast of the two arms
+gives logit-only KD $+1.93$ points over label smoothing, with a 90\%
+interval of $-0.08$ to $3.94$, so teacher-specific soft targets are
+favoured but not shown to beat generic ones. The same
 ordering holds at 1\% and 5\% FPR, again across sessions: ungated and
 logit-only KD give the largest gains and feature-only KD none. We varied the loss terms and the
 gate but did not sweep the temperature, the gate threshold, or the loss
@@ -855,7 +860,11 @@ Registered KD gives no reliable gain on either 2019--2020 cohort
 (Table~\ref{tab:cohortgains}). Over the eight S1 and S6 seeds its DFD interval lies
 inside $\pm1.5$, although this interval pools two sessions and S7 alone
 shows a loss; on WildDeepfake the
-interval is too wide to decide. In S7, KD was reliably worse than its
+interval is too wide to decide. These readings reflect low power more
+than evidence of no effect: with four S1 seeds, KD $-$ E0 has a 90\%
+interval of $-0.28$ to $1.65$ on DFD and $-0.60$ to $6.31$ on
+WildDeepfake, and the smallest effect detectable with 80\% power is
+about 1.4 points on DFD and 4.9 on WildDeepfake (post hoc). In S7, KD was reliably worse than its
 own baseline on DFD, and the S7 baseline also scored 2.41 points above
 S1 on both cohorts, in line with a low S1 baseline. The teacher-free
 levers move these cohorts more than KD does. Upsampling to 320 px gains
@@ -934,7 +943,8 @@ real controls keeps a deficit as well. Across eight adjustment
 specifications, including bit-rate stratification and inverse-propensity
 weighting (Supplementary Table S20), the contrast stays negative,
 ranging from $-1.74$ to $-12.30$, so its sign is stable but its size
-depends on the model. Each subset
+depends on the model; the BAKD contrast is also negative under all
+eight. Each subset
 reuses the same real videos (269, or 199 scenario-matched ones for four
 generators), so the subset AUROCs are not independent. Because bit rate
 nearly separates the classes, the stratified and weighted specifications
@@ -959,7 +969,7 @@ Table~S11).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{figures/fig_icip_pareto.pdf}
+\includegraphics[width=\columnwidth]{figures/fig_pareto.pdf}
 \caption{Parameters against mean frame-level 3-OOD AUROC. Grey: DeepfakeBench detectors (single runs, names at right; two more lie off the axis). Diamonds: our EfficientNet-B0 without (open) and with (filled) KD. Triangle: SFMFNet under its own protocol, above the axis.}
 \label{fig:pareto}
 \end{figure}
@@ -1121,6 +1131,15 @@ third-party timestamps, and S2, S4, S5, and S8 lack same-session
 baselines. Robustness to perturbations such as recompression, blur, and
 noise \citep{kong-2025-moeffd,luo-2023-cfm} and end-to-end latency and energy on
 ARM devices, including face detection, remain unmeasured.
+
+Our students are weaker than published detectors: the baseline scores
+75.4 on 3-OOD and our SBI arm 81.6 on Celeb-DF v2, below published SBI \citep{shiohara-2022}
+results that use larger backbones, longer training, and more frames. The
+session-to-session variation and the need for same-session baselines
+should carry over to stronger pipelines, because they concern how
+contrasts are measured. The size of the KD gain need not carry over: a
+stronger baseline leaves less room for a teacher to add, and a better
+trained student might also use the teacher better.
 
 \subsection{Ethics and data governance}\label{sec:ethics}
 

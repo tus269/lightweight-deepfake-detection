@@ -1,10 +1,10 @@
-"""Figure 2 of the ICIP manuscript: A*-style two-panel forest plot with 90% t-intervals (four seeds).
+"""Seed-paired effects figure (early short draft): A*-style two-panel forest plot with 90% t-intervals (four seeds).
 (a) Development benchmarks (3-OOD): KD variants and EffB0 + KD vs. own backbone baseline,
     with direct numeric annotations and highlight band on primary confirmatory KD.
 (b) Independent cohorts (DFD, WildDeepfake, UADFV) vs. MobileNetV4 E0, with zebra row grouping
     and distinct color+marker encodings.
 Sources: work/BAKD_addendum/results/addendum_results.json and work/BAKD_addendum3/results/fresh_results.json.
-Run: python gen_fig_icip.py   (writes fig_icip_effects.pdf / .png next to this file)"""
+Run: python gen_fig_effects.py   (writes fig_effects.pdf / .png next to this file)"""
 import json
 from pathlib import Path
 
@@ -152,6 +152,6 @@ for ax in (left, right):
     ax.grid(axis="x", color=GRID, linewidth=0.45, zorder=0)
 
 for ext in ("pdf", "png"):
-    fig.savefig(HERE / f"fig_icip_effects.{ext}", bbox_inches="tight", pad_inches=0.03)
+    fig.savefig(HERE / f"fig_effects.{ext}", bbox_inches="tight", pad_inches=0.03)
 plt.close(fig)
-print("wrote A*-style fig_icip_effects.pdf / .png from", add_p.name, "and", fresh_p.name)
+print("wrote A*-style fig_effects.pdf / .png from", add_p.name, "and", fresh_p.name)

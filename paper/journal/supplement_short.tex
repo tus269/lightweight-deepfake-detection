@@ -423,8 +423,10 @@ arms; and (D5) under strong degradation/mixup GenD retained ranking
 (0.889) but classified 84--90\% as fake, which is why teacher targets
 were cached on un-augmented frames; consistent-view KD was not tested.
 
-\textbf{Deviations and reproducibility.} All deviations were logged with
-dates: H4 evaluated all scored frames at each model's own EER threshold
+\textbf{Deviations and reproducibility.} Table S16 lists the declared
+deviations from the registered analysis plan; the implementation details
+below complete that list. All deviations were logged with dates: H4
+evaluated all scored frames at each model's own EER threshold
 (vs.~8-frame subsets in D4); H5 used the pipeline validation SBI bank;
 8-frame scoring subsampled 8 evenly spaced frames from the 32 scored;
 DF40 used cropped CDF-domain fakes and added the file-size audit before
