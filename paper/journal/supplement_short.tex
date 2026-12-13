@@ -364,7 +364,7 @@ Tables \ref{tab:app-teacher}--\ref{tab:app-df26} and Fig.
 3-OOD scores for S1--S2 and S4--S9, absolute cohort AUROCs,
 per-benchmark deltas, S3 seed-42 breakdown, full 20-method DF40 and
 18-arm DF26 per-generator matrices, and the chronology and lock hashes
-of all eleven post-hoc addenda (Table \ref{tab:supp-addenda}).
+of all fourteen post-hoc addenda (Table \ref{tab:supp-addenda}).
 
 \input{tables/app_teacher.tex}
 \input{tables/app_seeds.tex}
@@ -384,7 +384,7 @@ of all eleven post-hoc addenda (Table \ref{tab:supp-addenda}).
 
 \begin{table*}[t]
 \centering
-\caption{Chronology of the eleven post-hoc addenda, each committed before its runs or scoring. Frozen SHA-256 lock receipts: S1/held-out (\texttt{2026-11-23T11:56Z}, \texttt{lock\_sha 5809dd74}, \texttt{train\_code\_sha a8a43503}), UADFV (\texttt{2026-11-30T01:33Z}, \texttt{rows\_sha256 302536ad}), DF26 (\texttt{2026-12-08T00:28Z}, \texttt{lock\_sha 57df99e3}). None alters a registered verdict.}
+\caption{Chronology of the fourteen post-hoc addenda, each committed or hash-locked before its runs or scoring (Table S16, deviation 7). Addenda 12 and 14 are pre-specified follow-ups that were not run for this submission. Frozen SHA-256 lock receipts: S1/held-out (\texttt{2026-11-23T11:56Z}, \texttt{lock\_sha 5809dd74}, \texttt{train\_code\_sha a8a43503}), UADFV (\texttt{2026-11-30T01:33Z}, \texttt{rows\_sha256 302536ad}), DF26 (\texttt{2026-12-08T00:28Z}, \texttt{lock\_sha 57df99e3}). None alters a registered verdict.}
 \label{tab:supp-addenda}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -403,6 +403,9 @@ Addendum & Session & Scope & Main result (3-OOD unless noted) \\
 9 & S8 & SRM residual stem $\pm$ KD & SRM $+1.02$; KD adds $+1.77$ \\
 10 & S9 & Second teacher (Forensics Adapter) + same-session E0-S & FA $+3.21$, GenD $+2.35$ (E0-S $+1.14$ vs.\ S1) \\
 11 & --- & 88 checkpoints + 2 teachers scored on DF26 (85,760 frames) & KD $-5.67$, BAKD $-4.17$ (8s); MNV3 $+10.58$ \\
+12 & --- & Deterministic session: E0/KD rerun, logit-only KD from GenD and from a teacher assistant, consistent-view KD & not run \\
+13 & --- & Target-set thresholds, seed ensembles, aggregation rules, detectable effect (scoring only) & Tables S22--S23 \\
+14 & --- & Shuffled-teacher and label-smoothing controls, one more E0/KD session, perturbation stress test & not run \\
 \bottomrule
 \end{tabular}
 \end{table*}
