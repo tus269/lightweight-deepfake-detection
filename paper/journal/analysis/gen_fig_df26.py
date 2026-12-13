@@ -133,7 +133,7 @@ for s in ax1.spines.values():
     s.set_visible(False)
 ax1.tick_params(length=0, pad=2)
 fig.text(0.015, 0.945, "(a) Per-generator video AUROC (%) on DF26", fontsize=6.9, fontweight="bold", color=INK, ha="left", va="top")
-fig.text(0.015, 0.892, "Red: bit-rate sep. ≥ 0.75; *Veo 3.1 (0.88) & Wan 2.6 (0.78) flagged by PNG bytes",
+fig.text(0.015, 0.892, "Orange: bit-rate sep. ≥ 0.75; *Veo 3.1 (0.88) & Wan 2.6 (0.78) flagged by PNG bytes",
          fontsize=5.5, color=SLATE, ha="left", va="top")
 
 cax = fig.add_axes([0.125, 0.06, 0.365, 0.033])

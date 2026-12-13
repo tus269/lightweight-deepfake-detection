@@ -115,7 +115,7 @@ for r in range(3):
                     fontsize=6.7, color=p_col, fontweight=p_w)
 
 # Footer: clean left legend + right vector inferno colorbar
-ax.text(X0, 0.095, "Values below maps: $p(\\mathrm{fake})$  (red: missed fake; blue: recovered by KD)",
+ax.text(X0, 0.095, "Values below maps: $p(\\mathrm{fake})$  (orange: missed fake; blue: recovered by KD)",
         ha="left", va="center", fontsize=6.3, color=SLATE)
 
 cb_x0 = xs[4] + 0.14

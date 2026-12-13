@@ -50,7 +50,6 @@ core = avg(74.28, 70.49, 73.41)  # plotted under the shared Xception / CORE labe
 fig, ax = plt.subplots(figsize=(3.35, 2.10))
 fig.subplots_adjust(left=0.15, right=0.98, top=0.97, bottom=0.18)
 ax.set_xscale("log")
-ax.grid(color=GRID, lw=0.45, zorder=0)
 
 for lab, p, a, off in bench:
     ax.scatter(p, a, s=18, color=OTHER, edgecolor="white", lw=0.5, zorder=3)
@@ -69,7 +68,7 @@ ax.annotate("EffNet-B0", (4.01, 75.80), xytext=(-6, -1), textcoords="offset poin
 # SFMFNet, quoted from its paper (own protocol, 6.64M parameters; mean 80.07 lies above the axis)
 ax.annotate("", xy=(6.64, 76.75), xytext=(6.64, 76.05),
             arrowprops=dict(arrowstyle="-|>", color=SLATE, lw=0.8, mutation_scale=6), zorder=4)
-ax.annotate("SFMFNet, own protocol: 80.1", (6.64, 76.4), xytext=(5, 0), textcoords="offset points",
+ax.annotate("SFMFNet (own protocol): 80.1", (6.64, 76.4), xytext=(4, 0), textcoords="offset points",
             fontsize=6.0, color=SLATE, va="center")
 
 # MobileNetV4-S baseline -> ours
@@ -79,8 +78,8 @@ ax.annotate("", xy=(2.49, 74.30), xytext=(2.49, 71.95),
             arrowprops=dict(arrowstyle="-|>", color=OURS, lw=1.0, mutation_scale=7), zorder=4)
 ax.annotate("MNV4-S baseline", (2.49, 71.69), xytext=(6, -1), textcoords="offset points",
             fontsize=6.2, color=SLATE, va="center")
-ax.annotate("MNV4-S + KD", (2.49, 74.54), xytext=(6, 2), textcoords="offset points",
-            fontsize=6.6, color=OURS, fontweight="bold", va="center")
+ax.annotate("MNV4-S + KD", (2.49, 74.54), xytext=(6, 1), textcoords="offset points",
+            fontsize=6.4, color=OURS, va="center")
 
 ax.set_xlim(1.45, 60)
 ax.set_ylim(71.2, 76.8)
@@ -89,15 +88,9 @@ ax.xaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
 ax.set_xlabel("Backbone parameters (M, log scale)", color=INK, labelpad=2)
 ax.set_ylabel("Mean frame AUROC (%)", color=INK, labelpad=2)
 ax.tick_params(length=2.2, pad=2, colors=SLATE)
-from matplotlib.lines import Line2D
-handles = [
-    Line2D([0], [0], marker="*", ls="none", ms=6.2, mfc=OURS, mec="white", label="MNV4-S + KD (4s)"),
-    Line2D([0], [0], marker="D", ls="none", ms=4.0, mfc=EFF, mec="white", label="Same-pipeline EffB0 (4s)"),
-    Line2D([0], [0], marker="o", ls="none", ms=3.8, mfc=OTHER, mec="white", label="DeepfakeBench (1 run)"),
-]
-ax.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.56, 0.87), frameon=True,
-          facecolor="white", framealpha=0.92, edgecolor="none", fontsize=5.6,
-          handletextpad=0.25, borderpad=0.25, labelspacing=0.2)
+# group label for the DeepfakeBench cluster replaces a legend
+ax.text(20.81, 74.85, "DeepfakeBench\n(single runs)", fontsize=5.8, color=SLATE, ha="center", va="bottom",
+        linespacing=1.0)
 
 for ext in ("pdf", "png"):
     fig.savefig(HERE / f"fig_icip_pareto.{ext}", pad_inches=0.02)

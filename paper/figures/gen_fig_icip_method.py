@@ -78,20 +78,20 @@ SY, SH = 0.55, 0.62
 ax.text(1.25, 0.18, "Student: MobileNetV4-Conv-Small (2.49 M parameters, 0.185 GMAC; trained)",
         fontsize=FS, color=OURS, ha="left", va="center")
 s1 = box(1.25, SY, 1.10, SH, [("Augment", FS, INK), ("crop, flip, JPEG", FS_S, SLATE)], ec=OURS)
-s2 = box(2.65, SY, 1.70, SH, [("Backbone", FS, INK), ("stem, 2 conv stages,", FS_S, SLATE),
+s2 = box(2.60, SY, 1.70, SH, [("Backbone", FS, INK), ("stem, 2 conv stages,", FS_S, SLATE),
                               ("2×6 UIB, 1×1 conv (960)", FS_S, SLATE)], ec=OURS)
-s3 = box(4.65, SY, 1.05, SH, [("Global pool", FS, INK), ("1×1 conv (1280)", FS_S, SLATE)], ec=OURS)
-s4 = box(5.98, SY + 0.30, 0.95, 0.40, [("Head", FS, INK)], ec=OURS)
-s5 = box(5.98, SY - 0.22, 0.95, 0.40, [(r"$P$: 1280→1024", FS_S, INK)], ec=OURS, dashed=True)
+s3 = box(4.50, SY, 1.10, SH, [("Global pool", FS, INK), ("1×1 conv (1280)", FS_S, SLATE)], ec=OURS)
+s4 = box(6.06, SY + 0.30, 0.92, 0.40, [("Head", FS, INK)], ec=OURS)
+s5 = box(6.06, SY - 0.22, 0.92, 0.40, [(r"$P$: 1280→1024", FS_S, INK)], ec=OURS, dashed=True)
 path([(FX + FSZ, FY + FSZ * 0.25), (1.05, FY + FSZ * 0.25), (1.05, SY + SH / 2), (s1[0], SY + SH / 2)])
 arrow((s1[0] + s1[2], SY + SH / 2), (s2[0], SY + SH / 2))
 arrow((s2[0] + s2[2], SY + SH / 2), (s3[0], SY + SH / 2))
-path([(s3[0] + s3[2], SY + SH / 2), (5.85, SY + SH / 2), (5.85, SY + 0.50), (s4[0], SY + 0.50)])
-path([(5.85, SY + SH / 2), (5.85, SY - 0.02), (s5[0], SY - 0.02)], dashed=True)
-ax.text(5.80, SY + SH / 2 + 0.05, "$f_s$", fontsize=FS_S, ha="right", va="bottom")
+path([(s3[0] + s3[2], SY + SH / 2), (5.88, SY + SH / 2), (5.88, SY + 0.50), (s4[0], SY + 0.50)])
+path([(5.88, SY + SH / 2), (5.88, SY - 0.02), (s5[0], SY - 0.02)], dashed=True)
+ax.text((s3[0] + s3[2] + 5.88) / 2, SY + SH / 2 + 0.04, "$f_s$", fontsize=FS_S, ha="center", va="bottom")
 
 # ---- objective
-OX, OY, OW, OH = 7.15, 0.40, 2.78, 2.42
+OX, OY, OW, OH = 7.22, 0.40, 2.72, 2.42
 ax.add_patch(Rectangle((OX, OY), OW, OH, fc="white", ec=INK, lw=0.7, zorder=1))
 ax.text(OX + 0.10, OY + OH - 0.15, "Training objective", fontsize=FS, ha="left", va="center")
 ex = OX + 0.12

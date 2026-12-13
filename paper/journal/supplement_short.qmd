@@ -44,7 +44,7 @@ This supplementary document accompanies the main paper. Tables and figures are n
 \input{tables/supp_robust.tex}
 ```
 
-Table \ref{tab:robust} recomputes the seed-paired 3-OOD differences to E0 under alternative aggregations and seed sets. KD's lower bound stays above +1.5 in every analysis that includes CDF (lowest 1.71, at frame level); BAKD clears +1.5 only at frame level (lower bound 1.504, vs. 1.4999 at 32 frames); SBI, DEG, and RES320 never clear it; and without CDF neither KD nor BAKD clears +1.5.
+Table \ref{tab:robust} recomputes the seed-paired 3-OOD differences to E0 under alternative aggregations and seed sets. KD's lower bound stays above +1.5 in every analysis that includes CDF (lowest 1.71, at frame level); BAKD clears +1.5 only at frame level (lower bound 1.504, vs. 1.4999 at 32 frames); SBI, DEG, and RES320 never clear it; and without CDF neither KD nor BAKD clears +1.5. KD leads BAKD by 0.91 points at 32 frames. With a $\pm1.0$ margin BAKD would also be beneficial; with $\pm2.0$, KD would remain the only beneficial lever. For H3, upsampling raises FF++ test AUROC slightly (one-sided, unadjusted $p=0.018$) but does not lower 3-OOD. For H4, KD cuts the share of student-wrong/teacher-right videos by 2.79 percentage points, with a one-sided 95\% bound beyond $-2$.
 
 # Operating-point, final-epoch, and calibration metrics (Addendum 4)
 
@@ -185,7 +185,7 @@ Tables \ref{tab:app-teacher}–\ref{tab:app-df26} and Fig. \ref{fig:df40-full} r
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_df40.pdf}
-\caption{DF40 per forgery method. Left: seed-paired difference of each lever to E0 sorted by E0 AUROC (red: $\le 50\%$; $^{*}$unflagged by file-size audit). Right: KD gain vs.\ baseline AUROC.}
+\caption{DF40 per forgery method. Left: seed-paired difference of each lever to E0 sorted by E0 AUROC (orange: $\le 50\%$; $^{*}$unflagged by file-size audit). Right: KD gain vs.\ baseline AUROC.}
 \label{fig:df40-full}
 \end{figure*}
 
@@ -224,7 +224,7 @@ In the exploratory pilot (seed 42, unarchived earlier code), E0 scored 78.54 on 
 
 # Extended Statistical Reanalyses (Tables S15--S18) {#sec:supp-q1}
 
-Tables \ref{tab:supp-mixed}--\ref{tab:supp-pooling} provide the complete numerical backing for the crossed linear mixed-effects REML models and arm-specific session-SD fits (main paper Section V-B), Holm--Bonferroni [@holm-1979] and Benjamini--Hochberg false-discovery-rate [@benjamini-1995] multiplicity adjustments across the eight-contrast headline family together with the declared protocol deviations log, bit-rate and PNG-bytes confound-adjusted DF26 reanalyses and the 10-generator audit matrix (main paper Section VI-B), and video-pooling sensitivity plus collapsed-family BCa Spearman rank agreement (main paper Sections IV and VI-A).
+In the crossed model, giving each arm its own session SD improves the fit only slightly (likelihood ratio 2.1 for one extra parameter). Across S7 and S9, the S1 baseline sits 1.49 points below the later baselines ($p=0.004$, Table \ref{tab:supp-holm}). Tables \ref{tab:supp-mixed}--\ref{tab:supp-pooling} provide the complete numerical backing for the crossed linear mixed-effects REML models and arm-specific session-SD fits (main paper Section V-B), Holm--Bonferroni [@holm-1979] and Benjamini--Hochberg false-discovery-rate [@benjamini-1995] multiplicity adjustments across the eight-contrast headline family together with the declared protocol deviations log, bit-rate and PNG-bytes confound-adjusted DF26 reanalyses and the 10-generator audit matrix (main paper Section VI-B), and video-pooling sensitivity plus collapsed-family BCa Spearman rank agreement (main paper Sections IV and VI-A).
 
 ```{=latex}
 \input{tables/supp_mixed.tex}
