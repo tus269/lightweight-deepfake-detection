@@ -2,9 +2,11 @@
 
 **Smaller gains on replication and uncertain transfer: a preregistered, multi-session study on MobileNetV4-Conv-Small (2.49 M parameters)**
 
-<p align="center"><img src="paper/journal/figures/fig_replication.png" width="60%" alt="KD estimates across sessions"></p>
+<p align="center"><img src="paper/journal/figures/fig_qualitative.png" width="90%" alt="Grad-CAM maps of the baseline and the distilled student on FF++, Celeb-DF v2 and WildDeepfake"></p>
 
-This repository holds the paper (IEEE Access submission and supplement), the preregistration with all twelve addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
+<p align="center"><sub>Grad-CAM maps and p(fake) of the baseline (E0) and the distilled student (KD) on face crops from FF++, Celeb-DF v2 and WildDeepfake (Supplementary Fig. S4). Qualitative examples only: the maps do not locate the gain.</sub></p>
+
+This repository holds the paper (IEEE Access submission and supplement), the preregistration with all fourteen addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
 
 We trained MobileNetV4-Conv-Small on FaceForensics++ c23 with hard labels alone or with cached targets from a frozen GenD CLIP ViT-L/14 detector, and compared distillation (KD) with four other training changes:
 
