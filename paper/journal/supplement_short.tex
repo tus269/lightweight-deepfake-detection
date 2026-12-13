@@ -504,6 +504,42 @@ retrained.
 \input{tables/supp_lowfpr.tex}
 \input{tables/supp_df26_specs.tex}
 
+\section{Material moved from the main text}\label{sec:supp-moved}
+
+Table \ref{tab:supp-litcomp} maps prior work to the design of this
+study. Fig. \ref{fig:supp-gradcam} shows gradient-weighted class
+activation maps (Grad-CAM) for the baseline and gated KD. They are
+qualitative examples only, and we do not use them to locate the gain
+\cite{selvaraju-2017,adebayo-2018-saliency}. The face crops come from
+FF++, Celeb-DF v2, and WildDeepfake.
+
+\begin{table*}[!htbp]
+\centering
+\caption{Prior work and how the present study uses it.}
+\label{tab:supp-litcomp}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+\textbf{Prior work} & \textbf{Reported design} & \textbf{Use in this study} \\
+\midrule
+GenD, Forensics Adapter \cite{yermakov-2026b,cui-2025-fa} & CLIP encoders adapted for detection & Two teachers against one student baseline \\
+ADD, DSC-Light \cite{add-aaai,yang-2026-dsclight} & Distillation into compact detectors & Fixed student, varied supervision \\
+EfficientNet-B0 detectors \cite{zafar-2025,shah-2026-kd} & Compact CNN; multi-level KD & EfficientNet-B0 context; no attention KD \\
+Label smoothing, consistent-view KD \cite{yuan-ls,beyer-2022} & Soft targets; matched teacher and student views & Soft-target control; cached teacher targets \\
+DeepfakeBench, DF40 \cite{yan-2023,yan-2024-df40} & Standard crops and benchmark tooling & Shared crops; confound audit of DF40 \\
+Benchmark variance \cite{bouthillier-2021,summers-2021} & Variation across training runs & Seed pairing within and across sessions \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_qualitative.pdf}
+\caption{Grad-CAMs of E0 and gated KD (S1, seed 123) on six face crops from FF++, CDF, and WildDeepfake; numbers give $p(\text{fake})$. Each map targets the fake logit and is normalized to its own peak, so colours compare regions within a map, not between maps.}
+\label{fig:supp-gradcam}
+\end{figure*}
+
 
 \bibliography{references.bib}
 

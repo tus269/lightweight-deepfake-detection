@@ -126,7 +126,12 @@ development accuracy (RQ1), what carries and limits the distillation
 gain across sessions (RQ2), and whether gains transfer to independent
 cohorts (RQ3).
 
-We do not propose a new detector or distillation loss. The
+We do not propose a new detector or distillation loss. Comparative
+studies of existing detectors already show which architectures and
+pretraining transfer across benchmarks \citep{khan-2024-generalization};
+we apply the same comparative approach to training-time supervision of
+one fixed student and add preregistration, repetition across training
+sessions, and a confound audit of the test sets. The
 contribution is a replicated and confound-audited estimate of what one
 common recipe gives a compact student: a development gain whose point
 estimates lie between one and two points but whose session-level
@@ -229,27 +234,8 @@ generated video. Compression and image size can still act as
 non-semantic shortcuts \citep{grommelt-2025,zhu-2026-aigv}, and
 few-seed GPU nondeterminism inflates effect estimates
 \citep{bouthillier-2021,summers-2021,agarwal-2021}.
-Table~\ref{tab:litcomp} shows where each line of work enters our design.
+Supplementary Table S21 shows where each line of work enters our design.
 
-\begin{table*}[t]
-\centering
-\caption{Prior work and how the present study uses it.}
-\label{tab:litcomp}
-\footnotesize
-\setlength{\tabcolsep}{6pt}
-\begin{tabular}{@{}lll@{}}
-\toprule
-\hd{Prior work} & \hd{Reported design} & \hd{Use in this study} \\
-\midrule
-GenD, Forensics Adapter \citep{yermakov-2026b,cui-2025-fa} & CLIP encoders adapted for detection & Two teachers against one student baseline \\
-ADD, DSC-Light \citep{add-aaai,yang-2026-dsclight} & Distillation into compact detectors & Fixed student, varied supervision \\
-EfficientNet-B0 detectors \citep{zafar-2025,shah-2026-kd} & Compact CNN; multi-level KD & EfficientNet-B0 context; no attention KD \\
-Label smoothing, consistent-view KD \citep{yuan-ls,beyer-2022} & Soft targets; matched teacher and student views & Soft-target control; cached teacher targets \\
-DeepfakeBench, DF40 \citep{yan-2023,yan-2024-df40} & Standard crops and benchmark tooling & Shared crops; confound audit of DF40 \\
-Benchmark variance \citep{bouthillier-2021,summers-2021} & Variation across training runs & Seed pairing within and across sessions \\
-\bottomrule
-\end{tabular}
-\end{table*}
 
 \section{Experimental design}\label{sec:design}
 
@@ -949,23 +935,14 @@ compression cues; the data do not show that it loses forgery evidence.
 Both teachers score near chance on DF26, so distillation had little
 correct signal to pass on for these generators.
 
-\subsection{DF40: a confounded benchmark}\label{sec:df40}
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figures/fig_df40_small.pdf}
-\caption{DF40: KD gain per method against E0 AUROC (circles; filled: passes the file-size audit) and degradation (crosses). Dotted: chance. Full results: Suppl.\ Fig.~S3, Table~S11.}
-\label{fig:df40}
-\end{figure}
-
-Our DF40 subset pairs 20 forgery methods with the 178 CDF real videos,
-so its gains partly reflect calibration on those reals, and the
-file-size audit flags 14 of the 20 methods. KD raises DF40 AUROC by
-about nine points, but the gains follow how far the baseline falls below
-chance (\(\rho=-0.62\)) and how well file size separates the classes
-(\(\rho=-0.85\)), not teacher accuracy. Teacher-free degradation shows
-the same pattern (Fig.~\ref{fig:df40}). DF40 therefore does not show
-cross-domain transfer.
+DF40 has the same problem in a stronger form. Our subset pairs 20
+forgery methods with the 178 CDF real videos, and the file-size audit
+flags 14 of the 20. KD raises DF40 AUROC by about nine points, but the
+gains track how far the baseline falls below chance (\(\rho=-0.62\)) and
+how well file size separates the classes (\(\rho=-0.85\)), not teacher
+accuracy, and teacher-free degradation shows the same pattern. We
+therefore report DF40 only in the supplement (Supplementary Fig.~S3 and
+Table~S11).
 
 \section{Published comparison and cost}\label{sec:compare}
 
@@ -1016,12 +993,6 @@ PyTorch CPU ratio was only 1.6, and MobileNetV3-Large ran as fast as
 MNV4-S. The SRM stem adds about half to CPU time, and cached KD adds less
 than 2\% to training time.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/fig_qualitative.pdf}
-\caption{Grad-CAMs of E0 and gated KD (S1, seed 123) on six face crops from FF++, CDF, and WildDeepfake; numbers give $p(\text{fake})$. Each map targets the fake logit and is normalized to its own peak, so colours compare regions within a map, not between maps.}
-\label{fig:gradcam}
-\end{figure*}
 
 \section{Discussion, limitations, and conclusion}\label{sec:discussion}
 
@@ -1054,9 +1025,13 @@ student-wrong/teacher-right share almost as much as KD did, so that
 share tracks overall accuracy rather than teacher-specific transfer
 (H4).
 
-Gradient-weighted class activation maps (Grad-CAM;
-Fig.~\ref{fig:gradcam}) are shown as qualitative examples only; we do not use them to
-locate the gain \citep{selvaraju-2017,adebayo-2018-saliency}.
+Gains measured on the training benchmark say little about this
+question. Distilled deepfake students have been reported to match or
+exceed their teachers \citep{shah-2026-kd}, but here KD changed FF++
+test AUROC by only 0.1 points while gaining on 3-OOD in S1, and that
+3-OOD gain then shrank across sessions. A distillation result is
+therefore informative about transfer only if it is measured on other
+benchmarks and repeated in more than one training session.
 
 For lightweight forensic benchmarking, we recommend reporting each
 development set beside the aggregate and evaluating at least two locked
@@ -1068,13 +1043,34 @@ transfer should be reported apart from AUROC
 \citep{guo-2017-calibration,wang-2024-reliability}. Cached KD adds less than 2\% to training time. With the registered
 recipe it adds about one point on 3-OOD in the replications, with a
 session-level interval that includes zero, and its calibration gain does
-not survive Holm correction. Against EfficientNet-B0, MNV4-S keeps
-its advantage in parameters, GMACs, and CPU latency
-(Table~\ref{tab:cost}); against MobileNetV3-Large it keeps only
-parameters and GMACs, because both ran equally fast on matched hardware.
-Both larger backbones score higher on WildDeepfake and DF26 without
-distillation, although these comparisons are cross-session against the
-low S1 baseline. Teacher-free EfficientNet-B0 gains at 1\% FPR only under the pooled
+not survive Holm correction. Table~\ref{tab:budget} lists the options we trained by compute budget.
+Against EfficientNet-B0, MNV4-S keeps its advantage in parameters,
+GMACs, and CPU latency (Table~\ref{tab:cost}); against MobileNetV3-Large
+it keeps only parameters and GMACs, because both ran equally fast on
+matched hardware. Both larger backbones score higher on WildDeepfake and
+DF26 without distillation, although these comparisons are cross-session
+against the low S1 baseline.
+
+\begin{table}[t]
+\centering
+\caption{Options by compute budget (post hoc; four seeds each). CPU: one-thread PyTorch latency per $224\times224$ crop on one machine (S5). AUROC: video level, \%. MobileNetV3-L ran in S5 and EfficientNet-B0 in S2, so their rows are cross-session with respect to MNV4-S (S1).}
+\label{tab:budget}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\hd{Model} & \hd{Params} & \hd{GMACs} & \hd{CPU} & \hd{3-OOD} & \hd{DFD} & \hd{WildDF} \\
+ & \hd{(M)} & & \hd{(ms)} & & & \\
+\midrule
+MNV4-S & \textbf{2.49} & \textbf{0.185} & 19.9 & 75.37 & 87.99 & 67.25 \\
+\quad + KD & & & & 78.78 & 88.67 & 70.11 \\
+MobileNetV3-L & 4.20 & 0.215 & \textbf{18.9} & 75.22 & 88.48 & 73.82 \\
+\quad + KD & & & & 76.93 & 88.86 & \textbf{74.88} \\
+EfficientNet-B0 & 4.01 & 0.385 & 31.5 & 78.80 & 88.81 & 74.46 \\
+\quad + KD & & & & \textbf{79.13} & \textbf{89.21} & 74.69 \\
+\bottomrule
+\end{tabular}
+\end{table} Teacher-free EfficientNet-B0 gains at 1\% FPR only under the pooled
 threshold, whereas EfficientNet-B0 with KD gives the largest low-FPR gain
 we measured under both threshold rules (+7.62 and +9.44 points against
 the MNV4-S baseline, cross-architecture; Supplementary Table S19). These cross-session results suggest that a device that can afford 1.6
@@ -1082,11 +1078,7 @@ times the parameters and 2.1 times the GMACs of MNV4-S should try
 EfficientNet-B0 or MobileNetV3-Large first; the low-FPR advantage of
 distilled EfficientNet-B0 rests on oracle thresholds set on a few
 hundred real videos. Below that budget, distilled MNV4-S is the smallest
-option we tested. Per-video cost grows with the number of face
-crops: at 32 crops scored one at a time on one CPU thread with ONNX
-Runtime, the forward passes take about 0.13 to 0.17~s for MNV4-S and
-0.52 to 0.54~s for EfficientNet-B0, excluding decoding and face
-detection; batching would lower both.
+option we tested.
 
 \subsection{Limitations and threats to validity}\label{sec:limits}
 
@@ -1123,13 +1115,25 @@ ARM devices, including face detection, remain unmeasured.
 
 All data are public academic deepfake benchmarks, used under their
 research licenses for forgery detection and not for biometric
-identification. The face crops in Fig.~\ref{fig:gradcam} come from FF++,
-Celeb-DF v2, and WildDeepfake. At thresholds set on FF++ validation, the
+identification. At thresholds set on FF++ validation, the
 students flag 19 to 42\% of real 3-OOD videos as fake
 (Section~\ref{sec:confirm}), and we did not
 measure performance across demographic groups, so none of these models
 should be used to make decisions about individuals without human
-review.
+review. Deferring the least certain videos to a reviewer does not remove
+these errors (Fig.~\ref{fig:coverage}; post hoc, S1 seeds, threshold
+0.5). On the three development sets, deferring about two-thirds of the
+videos raises accuracy on the rest from 70 to 71\% to 84 to 88\%, but
+about 36\% of the real videos that remain are still labelled fake,
+because many real videos from other datasets receive confident fake
+scores.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_coverage.pdf}
+\caption{Deferring uncertain videos (post hoc; S1, four seeds; CDF, DFDC, and DFDCP). A video is decided only if its mean $p(\text{fake})$ lies outside $0.5\pm b$ for $b=0$ to $0.4$; the rest go to a reviewer. (a) Accuracy on decided videos. (b) Share of decided real videos labelled fake.}
+\label{fig:coverage}
+\end{figure}
 
 \subsection{Conclusion}\label{conclusion}
 
