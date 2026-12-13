@@ -814,7 +814,7 @@ published EfficientNet-B0 reference on CDF and DFDC \citep{guo-2024}.
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/fig_cohorts.pdf}
-\caption{Cohort gain against 3-OOD gain for eleven S1 and S2 variants (seed-paired means against the S1 baseline; shaded: $\pm1.5$). Deg: degradation; LS: label smoothing; logit, feat, ungated: KD ablations; B0: EfficientNet-B0.}
+\caption{Change against the S1 baseline for eleven S1 and S2 variants on the selection set (3-OOD) and on the three cohorts (seed-paired means). Rows are sorted by 3-OOD gain; $\rho$: Spearman correlation with the 3-OOD gains. Blue: KD variants; purple: EfficientNet-B0; shaded: $\pm1.5$.}
 \label{fig:cohorts}
 \end{figure*}
 
@@ -960,7 +960,7 @@ Table~S11).
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_icip_pareto.pdf}
-\caption{Parameters against mean frame-level 3-OOD AUROC. Grey: DeepfakeBench detectors (single runs; two off-axis). Diamonds: our EfficientNet-B0 without (open) and with (filled) KD. Arrow: SFMFNet, own protocol.}
+\caption{Parameters against mean frame-level 3-OOD AUROC. Grey: DeepfakeBench detectors (single runs, names at right; two more lie off the axis). Diamonds: our EfficientNet-B0 without (open) and with (filled) KD. Triangle: SFMFNet under its own protocol, above the axis.}
 \label{fig:pareto}
 \end{figure}
 

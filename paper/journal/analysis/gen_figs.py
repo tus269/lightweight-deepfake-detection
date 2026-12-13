@@ -10,6 +10,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import numpy as np
 from matplotlib.patches import FancyBboxPatch
 
@@ -208,59 +209,45 @@ def seeds():
 
 # ------------------------------------------------------------------ dev gain vs cohort gain
 def cohorts():
+    """Dot plot: one row per variant, sorted by its 3-OOD gain; one panel per evaluation set.
+    If 3-OOD ranked variants the way the cohorts do, every panel would slope the same way."""
     d = P["dev_vs_cohort"]
     dev = d["dev_delta"]
-    sets = [("DFD", "DFD"), ("WildDF", "WildDeepfake"), ("UADFV", "UADFV (98 videos)")]
-    fig, axes = plt.subplots(1, 3, figsize=(7.16, 2.45))
-    fig.subplots_adjust(left=0.065, right=0.99, top=0.80, bottom=0.17, wspace=0.22)
-    short = {"SBI": "SBI", "KD": "KD", "BAKD": "BAKD", "DEG": "Deg", "RES320": "320", "KD-logit": "logit",
-             "KD-feat": "feat", "KD-nogate": "ungated", "LS": "LS", "EffB0": "B0", "EffB0-KD": "B0+KD"}
-    for ax, (k, title) in zip(axes, sets):
-        c = d["cohort_delta"][k]
-        ax.axhspan(-1.5, 1.5, color=BAND, lw=0, zorder=0)
-        ax.axhline(0, color=MUTED, lw=0.5, zorder=1)
-        ax.set_xlim(-0.6, 4.6)
-        ax.set_xticks([0, 1, 2, 3, 4])
-        ys = list(c.values())
-        lo, hi = min(ys + [-1.5]), max(ys + [1.5])
-        ax.set_ylim(lo - 0.12 * (hi - lo), hi + 0.16 * (hi - lo))
-        names = list(c)
-        for a in names:
-            ax.scatter(dev[a], c[a], s=20, color=role(a), edgecolor="white", lw=0.5, zorder=3)
-        r = d["rank_agreement"][k]
-        ax.set_title(title, fontsize=7.2, color=INK, pad=3, loc="left")
-        ax.text(0.99, 0.985, f"ρ = {num(r['spearman'])}", transform=ax.transAxes, fontsize=6.4,
-                color=SLATE, ha="right", va="top")
-        # hand-placed labels where points nearly coincide (offsets in points; leader line if far)
-        manual = {
-            "DFD": {"KD": (1, -15, "center"), "EffB0": (-14, 10, "right"), "EffB0-KD": (4, 5, "left"),
-                    "KD-logit": (-2, -11, "center"), "KD-nogate": (6, -6, "left"), "BAKD": (0, 7, "center"),
-                    "SBI": (0, 7, "center"), "LS": (-5, 5, "right"), "KD-feat": (0, -9, "center")},
-            "WildDF": {"EffB0": (-5, 2, "right"), "EffB0-KD": (5, 2, "left")},
-            "UADFV": {"EffB0-KD": (-5, -6, "right"), "KD": (5, -6, "left"), "KD-nogate": (0, 8, "center"),
-                      "KD-logit": (0, 8, "center"), "BAKD": (0, 8, "center")},
-        }[k]
-        for a, (dx, dy, ha) in manual.items():
-            far = abs(dx) >= 10 or abs(dy) >= 10
-            ax.annotate(short[a], (dev[a], c[a]), xytext=(dx, dy), textcoords="offset points", fontsize=5.8,
-                        color=role(a), ha=ha, va="center", zorder=5,
-                        arrowprops=dict(arrowstyle="-", lw=0.35, color=role(a), shrinkA=1, shrinkB=2.5) if far else None)
-        rest = [a for a in names if a not in manual]
-        place_labels(ax, [(dev[a], c[a]) for a in names], [short[a] if a in rest else "" for a in names],
-                     [role(a) for a in names], fs=5.8, pad=1.5)
+    full = {"KD-nogate": "KD, ungated", "EffB0-KD": "EfficientNet-B0 + KD", "EffB0": "EfficientNet-B0",
+            "KD": "KD (gated)", "KD-logit": "KD, logit only", "BAKD": "BAKD", "SBI": "SBI",
+            "RES320": "320 px input", "LS": "Label smoothing", "KD-feat": "KD, feature only",
+            "DEG": "Degradation"}
+    order = sorted(dev, key=lambda a: dev[a])          # bottom to top: largest 3-OOD gain on top
+    y = {a: i for i, a in enumerate(order)}
+    panels = [("3-OOD (selection)", dev, None), ("DFD", d["cohort_delta"]["DFD"], "DFD"),
+              ("WildDeepfake", d["cohort_delta"]["WildDF"], "WildDF"),
+              ("UADFV (98 videos)", d["cohort_delta"]["UADFV"], "UADFV")]
+    fig, axes = plt.subplots(1, 4, figsize=(7.16, 2.35), sharey=True)
+    fig.subplots_adjust(left=0.155, right=0.995, top=0.86, bottom=0.17, wspace=0.10)
+    for ax, (title, vals, key) in zip(axes, panels):
+        ax.axvspan(-1.5, 1.5, color=BAND, lw=0, zorder=0)
+        ax.axvline(0, color=MUTED, lw=0.5, zorder=1)
+        for a in order:
+            ax.plot([0, vals[a]], [y[a], y[a]], color=role(a), lw=0.6, alpha=0.45, zorder=2)
+            ax.scatter(vals[a], y[a], s=16, color=role(a), edgecolor="white", lw=0.4, zorder=3)
+        lo, hi = min(vals.values()), max(vals.values())
+        ax.set_xlim(min(lo, -1.5) - 0.8, max(hi, 1.5) + 0.8)
+        ax.set_title(title, fontsize=7.0, color=INK, pad=3, loc="left")
+        ax.xaxis.set_major_locator(matplotlib.ticker.MultipleLocator(2))
+        if key:
+            r = d["rank_agreement"][key]["spearman"]
+            ax.text(0.98, 1.035, f"ρ = {num(r)}", transform=ax.transAxes, fontsize=6.4, color=SLATE,
+                    ha="right", va="bottom")
         ax.tick_params(length=2, pad=1.5)
-    axes[0].set_ylabel("Δ on cohort (points)")
-    axes[1].set_xlabel("Δ 3-OOD vs. baseline (points)")
-    from matplotlib.lines import Line2D
-    from matplotlib.patches import Patch
-    handles = [
-        Line2D([0], [0], marker="o", ls="none", ms=4.5, mfc=OURS, mec="white", label="MNV4-S with KD"),
-        Line2D([0], [0], marker="o", ls="none", ms=4.5, mfc=BASE, mec="white", label="MNV4-S teacher-free"),
-        Line2D([0], [0], marker="o", ls="none", ms=4.5, mfc=EFF, mec="white", label="EfficientNet-B0"),
-        Patch(fc=BAND, ec="none", label="±1.5 margin"),
-    ]
-    fig.legend(handles=handles, loc="upper center", bbox_to_anchor=(0.53, 1.0), ncol=4,
-               frameon=False, fontsize=6.2, handletextpad=0.4, columnspacing=1.4, handlelength=1.2)
+        ax.spines["left"].set_visible(ax is axes[0])
+        if ax is not axes[0]:
+            ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(range(len(order)), [full[a] for a in order], fontsize=6.4)
+    for t, a in zip(axes[0].get_yticklabels(), order):
+        t.set_color(role(a))
+    axes[0].set_ylim(-0.7, len(order) - 0.3)
+    fig.text(0.575, 0.02, "Change against the S1 baseline (AUROC points)", ha="center", va="bottom",
+             fontsize=7.0, color=INK)
     save(fig, "fig_cohorts")
 
 
