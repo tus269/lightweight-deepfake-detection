@@ -1,0 +1,53 @@
+\begin{table*}[!htbp]
+\centering
+\caption{Addendum 13 (post hoc, S1 seeds; mean over CDF, DFDC, DFDCP and four seeds). Upper: threshold set at the 95th percentile of $k$ real videos drawn from the target set (500 draws); cells give FPR / TPR (\%) on the remaining real and all fake videos; last column: 95th percentile of FPR across draws for KD. Lower: 3-OOD video AUROC (\%) of single seeds and of the four-seed score average (ensemble).}
+\label{tab:supp-a13-calib}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Threshold & E0 & KD & EfficientNet-B0 & EfficientNet-B0 + KD & KD FPR, 95th pct. \\
+\midrule
+Threshold 0.5 & 39.9 / 73.5 & 45.2 / 79.8 & 50.3 / 83.0 & 53.2 / 86.8 & --- \\
+$k=10$ & 13.2 / 40.0 & 13.2 / 46.3 & 14.1 / 47.0 & 13.4 / 46.6 & 29.9 \\
+$k=20$ & 9.4 / 33.2 & 9.2 / 38.6 & 9.3 / 37.2 & 9.2 / 39.1 & 21.8 \\
+$k=50$ & 6.7 / 28.1 & 6.6 / 33.5 & 6.8 / 32.3 & 6.8 / 34.2 & 13.5 \\
+$k=100$ & 5.9 / 26.4 & 5.9 / 31.5 & 6.0 / 30.1 & 5.9 / 32.0 & 11.2 \\
+Oracle (all reals) & 5.1 / 25.0 & 5.1 / 29.4 & 5.1 / 28.5 & 5.1 / 30.7 & --- \\
+\midrule
+ & \multicolumn{2}{c}{S1} & \multicolumn{2}{c}{S6} & \\
+ & single & ensemble & single & ensemble & \\
+\midrule
+Baseline & 75.37 & 77.06 & 77.34 & 79.05 & \\
+KD (gated) & 78.78 & 80.01 & 78.13 & 79.72 & \\
+EfficientNet-B0 & 78.80 & 79.83 & --- & --- & \\
+Label smoothing & 76.51 & 78.34 & --- & --- & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\caption{Addendum 13 (post hoc). Upper: KD $-$ E0 on 3-OOD under five frame-to-video aggregation rules (four seeds, 90\% $t$-interval). Lower: minimum detectable KD effect (points; 80\% power, two-sided 90\% interval excluding zero) from the pooled paired SD of S1, S6, and S7 (within one session) and from the crossed-model components of Table \ref{tab:supp-mixed} (across $k$ sessions, four seeds per arm).}
+\label{tab:supp-a13-agg}
+\footnotesize
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Aggregation & S1 & S6 \\
+\midrule
+Mean probability (registered) & $+3.41$ [2.46, 4.37] & $+0.79$ [$-$0.94, 2.53] \\
+Median probability & $+2.96$ [1.80, 4.12] & $+0.32$ [$-$0.83, 1.48] \\
+Mean logit & $+3.19$ [2.19, 4.18] & $+0.66$ [$-$0.85, 2.18] \\
+Mean of top quarter & $+2.89$ [1.59, 4.18] & $+0.22$ [$-$0.54, 0.97] \\
+Maximum & $+2.80$ [1.36, 4.23] & $+0.61$ [0.29, 0.93] \\
+\midrule
+Design & \multicolumn{2}{c}{MDE} \\
+\midrule
+One session, 4 seeds & \multicolumn{2}{c}{2.14} \\
+One session, 8 seeds & \multicolumn{2}{c}{1.27} \\
+3 sessions & \multicolumn{2}{c}{2.67} \\
+5 sessions & \multicolumn{2}{c}{1.60} \\
+8 sessions & \multicolumn{2}{c}{1.15} \\
+10 sessions & \multicolumn{2}{c}{1.00} \\
+\bottomrule
+\end{tabular}
+\end{table}

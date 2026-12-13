@@ -682,6 +682,17 @@ session variance puts nearly all of it on the baseline, but with three
 sessions this split is descriptive and barely improves the fit
 (Supplementary Table S15).
 
+Three post-hoc checks of the stored scores, fixed in Addendum 13 before
+they were run, bound what these sessions can show (Supplementary Tables
+S22 and S23). With these variance components, three sessions of four
+seeds detect only effects of about 2.7 points with 80\% power, and five
+sessions would be needed for 1.74 points, so the replications were too
+small to settle a one- to two-point effect. Averaging the scores of the
+four baseline seeds raises 3-OOD by about 1.7 points in both S1 and S6,
+about the size of the crossed KD estimate; the baseline ensemble stayed below
+single-seed KD in S1 but above it in S6. The KD contrast keeps its sign
+under four other rules for combining frame scores into a video score.
+
 We take this interval, whose two degrees of freedom come from the
 three sessions, as the primary post-hoc estimate because it uses only full-KD runs with identical code. Less
 conservative summaries, a parametric bootstrap and a model over all 34
@@ -1126,7 +1137,10 @@ these errors (Fig.~\ref{fig:coverage}; post hoc, S1 seeds, threshold
 videos raises accuracy on the rest from 70 to 71\% to 84 to 88\%, but
 about 36\% of the real videos that remain are still labelled fake,
 because many real videos from other datasets receive confident fake
-scores.
+scores. Setting the threshold on real videos from the target set works
+better: with 50 of them, the false-positive rate on the other real
+videos averages under 7\%, although one random draw in twenty still
+exceeds 13\% (Supplementary Table S22).
 
 \begin{figure}[t]
 \centering

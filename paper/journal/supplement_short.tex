@@ -540,6 +540,45 @@ Benchmark variance \cite{bouthillier-2021,summers-2021} & Variation across train
 \label{fig:supp-gradcam}
 \end{figure*}
 
+\section{Scoring-only analyses of Addendum 13 (Tables
+S22--S23)}\label{sec:supp-a13}
+
+Addendum 13 fixed four post-hoc analyses of the stored S1 and S6 scores
+before any was run (SHA-256 \texttt{8dc644e5}, 2026-12-13T09:40Z). No
+model was trained or rescored, and the stored scores reproduce the
+paper's S1 3-OOD AUROCs.
+
+\emph{Target calibration.} At threshold 0.5, 40 to 53\% of real 3-OOD
+videos are labelled fake (Table \ref{tab:supp-a13-calib}). Setting the
+threshold at the 95th percentile of \(k\) real videos from the target
+set brings the mean false-positive rate on the other real videos to
+9.2--9.4\% with 20 videos, 6.6--6.8\% with 50, and 5.9--6.0\% with 100.
+The tail stays wide: for KD, one draw in twenty exceeds 13.5\% with 50
+videos and 11.2\% with 100, so no \(k\) meets the pre-specified
+criterion (mean within 2 points of 5\% and 95th percentile at most
+10\%). At a 5\% false-positive rate the models detect only 25 to 32\% of
+fakes.
+
+\emph{Seed ensembles.} Averaging the scores of four seeds raises 3-OOD
+AUROC by 1.0 to 1.8 points for every arm. In S1 the baseline ensemble
+stays 1.72 points below the single-seed KD mean; in S6 it lies 0.92
+points above it. By the pre-specified rule the comparison is mixed: in
+one session KD gained more than seed averaging, and in the other it did
+not.
+
+\emph{Aggregation.} Under every rule the KD contrast keeps its sign and
+stays within 0.7 points of the registered mean-probability estimate in
+both sessions (Table \ref{tab:supp-a13-agg}), so it is robust to the
+aggregation rule by the pre-specified criterion.
+
+\emph{Detectable effect.} One session with four seeds per arm detects,
+with 80\% power, effects of about 2.1 points; three sessions detect
+about 2.7 points, and five sessions would be needed to detect the
+crossed estimate of 1.74 points. The replication sessions were therefore
+too small to settle a one- to two-point effect.
+
+\input{tables/supp_addendum13.tex}
+
 
 \bibliography{references.bib}
 
