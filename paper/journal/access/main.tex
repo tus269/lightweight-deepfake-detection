@@ -135,7 +135,7 @@ sessions, and a confound audit of the test sets. The
 contribution is a replicated and confound-audited estimate of what one
 common recipe gives a compact student: a development gain whose point
 estimates lie between one and two points but whose session-level
-interval includes zero, and no reliable gain on independent cohorts. The study makes three
+interval includes zero, and no reliable gain from the registered recipe on independent cohorts. The study makes three
 empirical contributions.
 \begin{itemize}
 \tightlist
@@ -147,7 +147,7 @@ empirical contributions.
 \item \textbf{Session replication and crossed variance (RQ2).} In two
   replications with the registered recipe (post hoc) the gain fell to
   about one point while the baselines rose; KD variants trained
-  later beside their own baselines (S8 and S9) gained 1.8 to 3.2 points. A crossed mixed-effects model estimates the
+  later beside a same-session comparator without KD (the noise-residual stem model in S8, the baseline in S9) gained 1.8 to 3.2 points. A crossed mixed-effects model estimates the
   effect at 1.74 points, below the margin and as large as the drift between
   sessions, with a session-level interval that includes zero.
 \item \textbf{Confound-audited transfer and compute cost (RQ3).} On
@@ -496,13 +496,16 @@ eight-contrast headline family we also apply Holm--Bonferroni control
 \citep{holm-1979}. The main post-hoc summary is the three-session mean
 together with a crossed linear mixed-effects model, fitted by restricted
 maximum likelihood (REML) over seeds and sessions. We chose this family and this primary summary after the S6 and S7
-results were known. Supplementary Section S6 logs five protocol
+results were known. Supplementary Table S16 lists seven protocol
 deviations: (i) the margin and the hyperparameters were chosen after
 the seed-42 pilot on 3-OOD; (ii) the fourth seed of SBI, degradation,
 and upsampling ran in S2; (iii) hash timestamps are private, not in a
 public registry; (iv) the S1 baseline is the reference for S2, S4, S5,
-and S8; and (v) we report negative DF26 estimates, although the DF26
-pre-specification only asked whether a gain was found. The 21 S1 runs
+and S8; (v) we report negative DF26 estimates, although the DF26
+pre-specification only asked whether a gain was found; (vi) S6, S7, and
+S9 scored the locked cohorts again for their own checkpoints, so those
+cohort results are post hoc; and (vii) Addendum 13 was hash-locked on
+the day it was run, before its analyses, but committed afterwards. The 21 S1 runs
 took about 10 GPU-hours on a T4.
 
 \section{Training levers (RQ1)}\label{sec:confirm}
@@ -781,8 +784,10 @@ teacher-free EfficientNet-B0 lowers it almost as much as KD does.
 Session S9 compares the two teachers within one session
 (Table~\ref{tab:teacher2}). Logit-only KD from either teacher improves
 3-OOD over the same-session baseline, and the teachers do not differ
-reliably. As in S1, CDF supplies a third to a half of each gain, and DFD
-stays near zero. FA was trained on
+reliably. CDF supplies a third to a half of each gain (two-thirds in
+S1), and DFD stays near zero. On WildDeepfake, logit-only KD from FA
+gains 5.19 points with an interval of 0.37 to 10.02, the only held-out
+gain of a distillation variant whose interval excludes zero. FA was trained on
 FF++ alone, but we could not verify which data selected its released
 checkpoint (Supplementary Table S3).
 
@@ -865,8 +870,8 @@ than evidence of no effect: with four S1 seeds, KD $-$ E0 has a 90\%
 interval of $-0.28$ to $1.65$ on DFD and $-0.60$ to $6.31$ on
 WildDeepfake, and the smallest effect detectable with 80\% power is
 about 1.4 points on DFD and 4.9 on WildDeepfake (post hoc). In S7, KD was reliably worse than its
-own baseline on DFD, and the S7 baseline also scored 2.41 points above
-S1 on both cohorts, in line with a low S1 baseline. The teacher-free
+own baseline on DFD, and the S7 baseline also scored about 2.4 points above
+the S1 baseline on each cohort, in line with a low S1 baseline. The teacher-free
 levers move these cohorts more than KD does. Upsampling to 320 px gains
 on both cohorts, while degradation gains on WildDeepfake but loses on
 DFD, so cohort transfer may depend more on input scale and augmentation
@@ -1021,7 +1026,7 @@ than 2\% to training time.
 \subsection{Interpreting the gain and practical guidance}\label{sec:interpret}
 
 Three accounts fit a gain that is clear in S1, smaller in the
-replications, and absent on the locked cohorts. The first is the S1
+replications, and absent from the registered recipe on the locked cohorts. The first is the S1
 baseline itself: later reruns of the same seeds and code gave higher
 baselines while KD stayed level, so part of the registered gain reflects
 a low baseline in one session (Section~\ref{sec:replication}). The
@@ -1096,9 +1101,13 @@ threshold, whereas EfficientNet-B0 with KD gives the largest low-FPR gain
 we measured under both threshold rules (+7.62 and +9.44 points against
 the MNV4-S baseline, cross-architecture; Supplementary Table S19). These cross-session results suggest that a device that can afford 1.6
 times the parameters and 2.1 times the GMACs of MNV4-S should try
-EfficientNet-B0 or MobileNetV3-Large first; the low-FPR advantage of
+EfficientNet-B0 first, which matches or exceeds distilled MNV4-S on all
+three sets in Table~\ref{tab:budget}; the low-FPR advantage of
 distilled EfficientNet-B0 rests on oracle thresholds set on a few
-hundred real videos. Below that budget, distilled MNV4-S is the smallest
+hundred real videos. MobileNetV3-Large needs 1.7 times the parameters
+but only 1.16 times the GMACs; it scores below distilled MNV4-S on
+3-OOD but higher on WildDeepfake, so it suits a deployment that weights
+in-the-wild video. Below that budget, distilled MNV4-S is the smallest
 option we tested.
 
 \subsection{Limitations and threats to validity}\label{sec:limits}
