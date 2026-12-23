@@ -1,0 +1,47 @@
+{
+  "train_code_sha": "2b0b1cb6a7e9b942ea9daf7cd120a871a75391490a1fdcc1530fc5fae0e7d36c",
+  "addendum14_stats_sha": "79b05dc48e0baf197cd1adff69587a395b3214726ec0269b4a0cba6902a573f9",
+  "frozen_lock_sha": "5809dd74d1b485b8ac8994838eddc932b523823d69166843e410cc43446efd6b",
+  "code_sig": "68cc3de2c29202ab05be3e866cbfa25f1f6b8740f381906200fa3ea0108f97cc",
+  "env": {
+    "python": "3.13.18",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.1+cu130",
+    "timm": "1.0.31",
+    "transformers": "4.56.2",
+    "mlflow": "3.18.0",
+    "gpu": "Tesla T4",
+    "amp": "torch.float16"
+  },
+  "mode": "addendum14_session",
+  "runs": [
+    "E0-N#s123",
+    "KD-N#s123",
+    "E0-N#s456",
+    "KD-N#s456",
+    "E0-N#s789",
+    "KD-N#s789",
+    "E0-N#s2026",
+    "KD-N#s2026"
+  ],
+  "training_order": [
+    "E0-N#s123",
+    "KD-N#s123",
+    "E0-N#s456",
+    "KD-N#s456",
+    "E0-N#s789",
+    "KD-N#s789",
+    "E0-N#s2026",
+    "KD-N#s2026"
+  ],
+  "train_min": {
+    "E0-N#s123": 26.860817515850066,
+    "KD-N#s123": 26.53758843342463,
+    "E0-N#s456": 26.866699357827503,
+    "KD-N#s456": 27.53481168349584,
+    "E0-N#s789": 27.16875576575597,
+    "KD-N#s789": 27.35648258924484,
+    "E0-N#s2026": 27.436271627744038,
+    "KD-N#s2026": 25.046750692526498
+  }
+}

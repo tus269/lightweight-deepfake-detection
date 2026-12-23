@@ -3,7 +3,7 @@ message: "If you use this code or results, please cite the paper."
 title: "Foundation-Model Distillation for a Lightweight Deepfake Detector: Smaller Gains on Replication and Uncertain Transfer"
 authors:
   - name: "Anonymous (under review)"
-date-released: 2026-12-12
+date-released: 2026-12-23
 license: MIT
 keywords:
   - deepfake detection

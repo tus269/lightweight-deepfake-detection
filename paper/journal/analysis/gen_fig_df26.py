@@ -107,16 +107,17 @@ forest_rows = [
 
 fig = plt.figure(figsize=(7.16, 2.90))
 ax1 = fig.add_axes([0.125, 0.30, 0.365, 0.54])
-ax2 = fig.add_axes([0.665, 0.16, 0.195, 0.69])
+ax2 = fig.add_axes([0.675, 0.16, 0.31, 0.69])
 
 # Draw Panel (a)
-im = ax1.imshow(M, cmap="RdBu", vmin=15, vmax=85, aspect="auto")
+from matplotlib.colors import LinearSegmentedColormap
+CMAP = LinearSegmentedColormap.from_list("muted_div", ["#9E4A3C", "#D9A79C", "#F4F2EF", "#A9BFD3", "#3E6A92"])
+im = ax1.imshow(M, cmap=CMAP, vmin=15, vmax=85, aspect="auto")
 for i in range(M.shape[0]):
     for j in range(M.shape[1]):
         val = M[i, j]
-        txt_col = "white" if (val < 29 or val > 71) else INK
-        ax1.text(j, i, f"{val:.0f}", ha="center", va="center", fontsize=5.8, color=txt_col,
-                 fontweight="bold" if (val < 31 or val > 75) else "normal")
+        txt_col = "white" if (val < 26 or val > 74) else INK
+        ax1.text(j, i, f"{val:.0f}", ha="center", va="center", fontsize=5.8, color=txt_col)
 
 # Horizontal divider between teachers and students
 ax1.axhline(1.5, color="white", lw=1.4, zorder=4)
@@ -127,14 +128,12 @@ for j, (sep, g) in enumerate(zip(br_sep, gens)):
     tag = f"{sep:.2f}*" if (sep < 0.75 and png_sep >= 0.75) else f"{sep:.2f}"
     ax1.text(j, -0.78, tag, ha="center", va="center", fontsize=5.55,
              color=WARM if sep >= 0.75 else SLATE)
-ax1.text(-0.62, -0.78, "bit-rate sep.", ha="right", va="center", fontsize=5.55, color=WARM, style="italic")
+ax1.text(-0.62, -0.78, "bit-rate sep.", ha="right", va="center", fontsize=5.55, color=INK, style="italic")
 ax1.set_ylim(len(row_specs) - 0.5, -1.2)
 for s in ax1.spines.values():
     s.set_visible(False)
 ax1.tick_params(length=0, pad=2)
-fig.text(0.015, 0.945, "(a) Per-generator video AUROC (%) on DF26", fontsize=6.9, fontweight="bold", color=INK, ha="left", va="top")
-fig.text(0.015, 0.892, "Orange: bit-rate sep. ≥ 0.75; *Veo 3.1 (0.88) & Wan 2.6 (0.78) flagged by PNG bytes",
-         fontsize=5.5, color=SLATE, ha="left", va="top")
+fig.text(0.015, 0.945, "(a) Video AUROC (%) per generator", fontsize=6.9, color=INK, ha="left", va="top")
 
 cax = fig.add_axes([0.125, 0.06, 0.365, 0.033])
 cb = fig.colorbar(im, cax=cax, orientation="horizontal", extend="both")
@@ -157,9 +156,6 @@ for i, (lab, d, col, mk) in enumerate(forest_rows):
     ax2.scatter(d, y + rng.uniform(-0.15, 0.15, len(d)), s=4.5, color=col, alpha=0.32, lw=0, zorder=2)
     ax2.plot([lo, hi], [y, y], color=col, lw=1.2, solid_capstyle="round", zorder=3)
     ax2.plot(m, y, marker=mk, ms=3.9, color=col if outside else "white", mec=col, mew=0.9, zorder=4)
-    ax2.text(1.03, y, fmt_minus(f"{m:+.1f} [{lo:.1f}, {hi:.1f}]"),
-             transform=ax2.get_yaxis_transform(), ha="left", va="center", fontsize=5.8,
-             color=INK, fontweight="bold" if outside else "normal")
     if i == 3:
         ax2.axhline(y - 0.5, color=GRID, lw=0.75, ls="--", zorder=1)
 
@@ -174,9 +170,7 @@ ax2.set_axisbelow(True)
 ax2.set_xlabel("Δ macro AUROC vs. E0 (pts)", fontsize=6.4)
 ax2.text(0.0, n_f - 0.15, "±1.5", ha="center", va="bottom", fontsize=5.5, color=SLATE,
          bbox=dict(fc="white", ec="none", pad=0.5), zorder=5)
-ax2.text(1.03, n_f - 0.15, "mean [90% CI]", transform=ax2.get_yaxis_transform(),
-         ha="left", va="bottom", fontsize=5.8, color=SLATE)
-fig.text(0.525, 0.945, "(b) Seed-paired Δ vs. E0 (90% CI; 4s = 4 seeds, 8s = 8 seeds)", fontsize=6.9, fontweight="bold", color=INK, ha="left", va="top")
+fig.text(0.525, 0.945, "(b) Macro AUROC difference to E0", fontsize=6.9, color=INK, ha="left", va="top")
 
 for ext in ("pdf", "png"):
     fig.savefig(OUT / f"fig_df26.{ext}", pad_inches=0.02)

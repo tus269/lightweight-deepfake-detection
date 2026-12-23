@@ -73,10 +73,10 @@ def main() -> None:
 
     fig, axes = plt.subplots(1, 2, figsize=(3.5, 1.75), sharex=True)
     fig.subplots_adjust(left=0.11, right=0.98, top=0.88, bottom=0.25, wspace=0.38)
-    for a, c, lab in (("E0", BASE, "Baseline"), ("KD", OURS, "KD (gated)")):
+    for a, c, mk, lab in (("E0", BASE, "s", "Baseline"), ("KD", OURS, "o", "KD (gated)")):
         cov = [r["coverage"] * 100 for r in res[a]]
         for ax, key in zip(axes, ("accuracy", "fpr")):
-            ax.plot(cov, [r[key] * 100 for r in res[a]], color=c, marker="o", ms=2.5, lw=1.1, label=lab)
+            ax.plot(cov, [r[key] * 100 for r in res[a]], color=c, marker=mk, ms=2.5, lw=1.1, label=lab)
     for ax, t in zip(axes, ("(a) accuracy on decided", "(b) real videos called fake")):
         ax.set_title(t, fontsize=6.8, loc="left", pad=2)
         ax.set_ylabel("%", fontsize=6.5, labelpad=1)

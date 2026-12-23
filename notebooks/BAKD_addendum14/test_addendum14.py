@@ -272,10 +272,33 @@ def test_stats():
     print('PASS test_stats')
 
 
+
+def test_stress_dev1():
+    """Deviation 1: same notebook as part C except the tolerance (0.02), the recorded difference summary and the note hash."""
+    import hashlib
+    dev = load('MobileNetV4_addendum14_stress_dev1.ipynb'); base = NB['stress']
+    assert code_ids(dev) == code_ids(base)
+    for n in ('setup', 'utils', 'core', 'student'):
+        assert cell(dev, n) == cell(base, n), n
+    ss, sc, st = (cell(dev, n) for n in ('stress_setup', 'stress_score', 'stress_stats'))
+    assert 'CLEAN_TOL = 0.02' in ss and 'CLEAN_TOL = 0.01' not in ss and 'CLEAN_TOL = 0.01' in cell(base, 'stress_setup')
+    note = Path(__file__).resolve().parents[2]/'input/ideas/lightweight-negative-analysis-addendum-14-deviation-1.md'
+    if not note.is_file():                                 # release layout
+        note = note.parents[2]/'preregistration'/note.name
+    assert hashlib.sha256(note.read_bytes()).hexdigest() in ss
+    assert "check_detail[n] = dict(max=" in sc and 'deviation=DEVIATION' in sc and 'deviation=DEVIATION' in st
+    import difflib
+    allowed = ('CLEAN_TOL', 'DEVIATION', 'check', 'clean_abs_diff', 'note', 'd_ = ', 'stress_cells_sha=STRESS_CELLS_SHA')
+    for n in ('stress_setup', 'stress_score', 'stress_stats'):
+        changed = [l[2:] for l in difflib.ndiff(cell(base, n).splitlines(), cell(dev, n).splitlines()) if l[:2] in ('- ', '+ ')]
+        assert changed and all(any(a in l for a in allowed) for l in changed), (n, changed)
+    print('PASS test_stress_dev1')
+
 if __name__ == '__main__':
     test_controls_plan()
     test_shuffle_and_loss()
     test_controls_patches()
     test_session()
     test_stress()
+    test_stress_dev1()
     test_stats()

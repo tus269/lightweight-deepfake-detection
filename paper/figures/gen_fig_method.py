@@ -20,6 +20,9 @@ from figstyle import BASE, INK, MUTED, OURS, SLATE  # noqa: E402  (also applies 
 
 # Real FF++ c23 face crop (256 px), copied from Drive datasets/FF/real/000/000.png
 FACE = plt.imread(HERE / "assets" / "ffpp_real_000_000.png")
+# Pixelate to 8 x 8 blocks so the face is not identifiable in the figure.
+_n = FACE.shape[0] // 8
+FACE = FACE[: _n * 8, : _n * 8].reshape(8, _n, 8, _n, -1).mean(axis=(1, 3))
 FS, FS_S = 7.0, 6.2
 
 fig = plt.figure(figsize=(7.0, 2.25))
@@ -51,7 +54,7 @@ def path(pts, dashed=False, col=INK):
 
 # ---- input
 FX, FY, FSZ = 0.12, 1.10, 0.80
-ax.imshow(FACE, extent=(FX, FX + FSZ, FY, FY + FSZ), zorder=2, interpolation="lanczos")
+ax.imshow(FACE, extent=(FX, FX + FSZ, FY, FY + FSZ), zorder=2, interpolation="nearest")
 ax.add_patch(Rectangle((FX, FY), FSZ, FSZ, fc="none", ec=INK, lw=0.5, zorder=3))
 ax.text(FX + FSZ / 2, FY + FSZ + 0.12, "Input frame $x$", fontsize=FS, ha="center", va="bottom")
 ax.text(FX + FSZ / 2, FY - 0.08, "FF++ c23 face", fontsize=FS_S, color=SLATE, ha="center", va="top")
@@ -60,11 +63,12 @@ ax.text(FX + FSZ / 2, FY - 0.25, r"label $y\in\{0,1\}$", fontsize=FS_S, color=SL
 # ---- teacher lane (frozen, run once on un-augmented frames)
 TY, TH = 2.15, 0.55
 ax.text(1.25, 3.08, "Teacher: GenD, CLIP ViT-L/14 (frozen; run once on un-augmented frames)",
-        fontsize=FS, color=BASE, ha="left", va="center")
+        fontsize=FS, color=INK, ha="left", va="center")
 t1 = box(1.25, TY, 1.55, TH, [("ViT-L/14 encoder", FS, INK), ("24 blocks, 224 px", FS_S, SLATE)], ec=BASE)
 t2 = box(3.10, TY, 1.05, TH, [("CLS token", FS, INK), ("L2 norm", FS_S, SLATE)], ec=BASE)
 t3 = box(4.45, TY, 0.85, TH, [("Linear", FS, INK), ("2 classes", FS_S, SLATE)], ec=BASE)
-t4 = box(5.60, TY, 1.15, TH, [("Cache", FS, INK), (r"$z_t$, $f_t\in\mathbb{R}^{1024}$", FS_S, SLATE)], ec=BASE)
+t4 = box(5.60, TY, 1.15, TH, [("Cache", FS, INK), (r"$z_t\in\mathbb{R}$", FS_S, SLATE),
+                                (r"$f_t\in\mathbb{R}^{1024}$", FS_S, SLATE)], ec=BASE)
 for a, b in ((t1, t2), (t2, t3), (t3, t4)):
     arrow((a[0] + a[2], TY + TH / 2), (b[0], TY + TH / 2))
 path([(FX + FSZ, FY + FSZ * 0.75), (1.05, FY + FSZ * 0.75), (1.05, TY + TH / 2), (t1[0], TY + TH / 2)])
@@ -76,7 +80,7 @@ ax.text((t2[0] + t4[0]) / 2 + 0.6, TY + TH + 0.17, "$f_t$", fontsize=FS_S, ha="c
 # ---- student lane (trained)
 SY, SH = 0.55, 0.62
 ax.text(1.25, 0.18, "Student: MobileNetV4-Conv-Small (2.49 M parameters, 0.185 GMAC; trained)",
-        fontsize=FS, color=OURS, ha="left", va="center")
+        fontsize=FS, color=INK, ha="left", va="center")
 s1 = box(1.25, SY, 1.10, SH, [("Augment", FS, INK), ("crop, flip, JPEG", FS_S, SLATE)], ec=OURS)
 s2 = box(2.60, SY, 1.70, SH, [("Backbone", FS, INK), ("stem, 2 conv stages,", FS_S, SLATE),
                               ("2×6 UIB, 1×1 conv (960)", FS_S, SLATE)], ec=OURS)
@@ -95,7 +99,7 @@ OX, OY, OW, OH = 7.22, 0.40, 2.72, 2.42
 ax.add_patch(Rectangle((OX, OY), OW, OH, fc="white", ec=INK, lw=0.7, zorder=1))
 ax.text(OX + 0.10, OY + OH - 0.15, "Training objective", fontsize=FS, ha="left", va="center")
 ex = OX + 0.12
-ax.text(ex, 2.30, r"$\mathcal{L}=\mathcal{L}_{\mathrm{BCE}}(z_s,y)$", fontsize=7.4, ha="left", va="center")
+ax.text(ex, 2.30, r"$\mathit{L}=\mathit{L}_{\mathrm{BCE}}(z_s,y)$", fontsize=7.4, ha="left", va="center")
 ax.text(ex, 1.92, r"$+\,\alpha T^{2} g\,\mathrm{KL}\left(\mathrm{Ber}(p_t)\,\|\,\mathrm{Ber}(p_s)\right)$",
         fontsize=7.4, ha="left", va="center")
 ax.text(ex, 1.54, r"$+\,\beta\, g\,[\,1-\cos(Pf_s,f_t)\,]$", fontsize=7.4, ha="left", va="center")

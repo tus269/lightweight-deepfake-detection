@@ -191,7 +191,7 @@ Tables \ref{tab:app-teacher}–\ref{tab:app-df26} and Fig. \ref{fig:df40-full} r
 
 \begin{table*}[t]
 \centering
-\caption{Chronology of the fourteen post-hoc addenda, each committed or hash-locked before its runs or scoring (Table S16, deviation 7). Addenda 12 and 14 are pre-specified follow-ups that were not run for this submission. Frozen SHA-256 lock receipts: S1/held-out (\texttt{2026-11-23T11:56Z}, \texttt{lock\_sha 5809dd74}, \texttt{train\_code\_sha a8a43503}), UADFV (\texttt{2026-11-30T01:33Z}, \texttt{rows\_sha256 302536ad}), DF26 (\texttt{2026-12-08T00:28Z}, \texttt{lock\_sha 57df99e3}). None alters a registered verdict.}
+\caption{Chronology of the seventeen post-hoc addenda, each committed or hash-locked before its runs or scoring (Table S16, deviation 7). Addenda 13 to 17 locks: \texttt{8dc644e5} (2026-12-13T09:40Z), \texttt{91cd3616} (2026-12-13T17:14Z), \texttt{a5311ec7} (2026-12-17T17:56Z), \texttt{0c0f8098} (2026-12-18T16:49Z), \texttt{34f5aee5} (2026-12-19T01:31Z); Addendum 12 was committed before its runs. Frozen SHA-256 lock receipts: S1/held-out (\texttt{2026-11-23T11:56Z}, \texttt{lock\_sha 5809dd74}, \texttt{train\_code\_sha a8a43503}), UADFV (\texttt{2026-11-30T01:33Z}, \texttt{rows\_sha256 302536ad}), DF26 (\texttt{2026-12-08T00:28Z}, \texttt{lock\_sha 57df99e3}). None alters a registered verdict.}
 \label{tab:supp-addenda}
 \footnotesize
 \setlength{\tabcolsep}{4.5pt}
@@ -210,9 +210,12 @@ Addendum & Session & Scope & Main result (3-OOD unless noted) \\
 9 & S8 & SRM residual stem $\pm$ KD & SRM $+1.02$; KD adds $+1.77$ \\
 10 & S9 & Second teacher (Forensics Adapter) + same-session E0-S & FA $+3.21$, GenD $+2.35$ (E0-S $+1.14$ vs.\ S1) \\
 11 & --- & 88 checkpoints + 2 teachers scored on DF26 (85,760 frames) & KD $-5.67$, BAKD $-4.17$ (8s); MNV3 $+10.58$ \\
-12 & --- & Deterministic session: E0/KD rerun, logit-only KD from GenD and from a teacher assistant, consistent-view KD & not run \\
+12 & S10 & Deterministic kernels: E0/KD rerun, logit-only KD from GenD and from a teacher assistant, consistent-view KD & KD $+1.31$, logit-only $+2.40$ (E0 $+1.33$ vs.\ S1) \\
 13 & --- & Target-set thresholds, seed ensembles, aggregation rules, detectable effect (scoring only) & Tables S22--S23 \\
-14 & --- & Shuffled-teacher and label-smoothing controls, one more E0/KD session, perturbation stress test & not run \\
+14 & S10, S11 & Shuffled-teacher and label-smoothing controls; one more E0/KD session; perturbation stress test & logit-only $-$ shuffled $+1.92$ (2-OOD); five-session REML $+1.71$ \\
+15 & --- & Bit-rate adjustment of backbone contrasts, per-generator agreement, video-sampling intervals, S7-offset correction, detectable effect (scoring only) & EffB0 WildDF $+4.80$ after offset \\
+16 & S12 & Teacher trained and selected on FF++ only (frozen CLIP ViT-L/14, logistic head) & teacher 3-OOD 75.64; KDL-FF $+0.66$ \\
+17 & S13, S14 & Arm-first run order; FP32 training (seed 123); MobileCLIP-S0 linear probe & order $+0.08$; S13 KD $+1.93$; probe 3-OOD 68.17 \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -301,3 +304,16 @@ Addendum 13 fixed four post-hoc analyses of the stored S1 and S6 scores before a
 \input{tables/supp_addendum13.tex}
 ```
 
+# Sessions S10 to S14 (Addenda 12 and 14 to 17; Tables S24--S27) {#sec:supp-late}
+
+Addenda 12, 14, 16, and 17 trained five more sessions after the registered comparison, and Addendum 15 rescored stored outputs. All of it is post hoc. Each addendum names its primary contrasts and reading rule before its runs; we read the primaries by the $\pm1.5$ rule and everything else descriptively. Table \ref{tab:supp-late} gives the same-session contrasts, Table \ref{tab:supp-late-pool} the pooled estimates of the registered gain, Table \ref{tab:supp-stress} the perturbation stress test, and Table \ref{tab:supp-late-fp32} the FP32 runs and the MobileCLIP-S0 probe.
+
+*Determinism.* In S10 a second run of E0 on seed 123 gave bit-identical frame probabilities at both checkpoints, and so did the E0 run of the Addendum 14 controls notebook on the same machine. S12 ran on another machine: its E0 rerun of seed 123 differed from S10 by up to 0.997 in probability on single frames, so its contrasts against the S10 baseline are cross-machine. The FP32 runs of S14 also differ frame by frame from the mixed-precision runs, and with one seed they are descriptive.
+
+*Deviations.* In the stress test the clean rescoring of the frozen checkpoints matched the stored scores within 0.02 in probability rather than the registered 0.01 (Addendum 14, deviation 1), so the clean row is a recomputation. The Addendum 16 rule read the FF++-only teacher as not separable, because the teacher (3-OOD 75.64) scored below the S10 baseline mean (76.70). No run was excluded or repeated because of its results.
+
+*Probe cost.* The MobileCLIP-S0 probe has 11.4 M parameters and 2.38 GMACs at 256 px and took 174 ms per crop on one CPU thread of the S14 machine, against 2.49 M, 0.18 GMACs and 15.6 ms for MNV4-S. On the locked cohorts it scored 76.23 on DFD and 66.28 on WildDF.
+
+```{=latex}
+\input{tables/supp_late.tex}
+```

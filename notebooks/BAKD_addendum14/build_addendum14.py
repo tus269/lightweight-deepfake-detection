@@ -318,12 +318,44 @@ def patch_c(name, body):
     return body
 
 
-def build_stress(mode, filename, title):
+DEV1_NOTE = here.parent.parent/'input/ideas/lightweight-negative-analysis-addendum-14-deviation-1.md'
+if not DEV1_NOTE.is_file():                                # release layout
+    DEV1_NOTE = here.parent.parent/'preregistration'/DEV1_NOTE.name
+
+
+def patch_dev1(name, body):
+    """Deviation 1 of part C (input/ideas/lightweight-negative-analysis-addendum-14-deviation-1.md): tolerance 0.02,
+    and the mean and 99th percentile of the clean-vs-frozen difference are recorded. Nothing else changes."""
+    note_sha = hashlib.sha256(DEV1_NOTE.read_bytes()).hexdigest()
+    if name == 'stress_setup':
+        body = rep(body, "CLEAN_TOL = 0.01                              # max |p_clean - p_frozen| on the same frames and checkpoint\n",
+                   "CLEAN_TOL = 0.02                              # DEVIATION 1 (locked value 0.01): max |p_clean - p_frozen|\n"
+                   f"DEVIATION = dict(id='addendum14-C-deviation-1', note='input/ideas/{DEV1_NOTE.name}',\n"
+                   f"                 note_sha256={note_sha!r}, clean_tol_locked=0.01, clean_tol_used=0.02)\n", name)
+    if name == 'stress_score':
+        body = rep(body, "    check = {}\n", "    check = {}; check_detail = {}\n", name)
+        body = rep(body, "            check[n] = float(np.abs(out[f'{n}|clean'].to_numpy(float) - fz.loc[out.member, n].to_numpy(float)).max())\n",
+                   "            d_ = np.abs(out[f'{n}|clean'].to_numpy(float) - fz.loc[out.member, n].to_numpy(float))\n"
+                   "            check[n] = float(d_.max())\n"
+                   "            check_detail[n] = dict(max=float(d_.max()), mean=float(d_.mean()), p99=float(np.quantile(d_, 0.99)))\n", name)
+        body = rep(body, "clean_max_abs_diff=check)\n", "clean_max_abs_diff=check,\n"
+                   "                           clean_abs_diff=check_detail, deviation=DEVIATION)\n", name)
+    if name == 'stress_stats':
+        body = rep(body, "stress_cells_sha=STRESS_CELLS_SHA, env=ENV, mode=MODE,",
+                   "stress_cells_sha=STRESS_CELLS_SHA, deviation=DEVIATION, env=ENV, mode=MODE,", name)
+    return body
+
+
+def build_stress(mode, filename, title, deviation=False):
     intro = ('This notebook runs part C of the **exploratory** addendum 14 (`input/ideas/lightweight-negative-analysis-addendum-14.md`, '
              'committed before any run): a perturbation stress test (JPEG, blur, noise, down-sampling) of existing best-validation '
              'checkpoints — E0 and KD (S1), EfficientNet-B0 ± KD (S2), MobileNetV3-Large ± KD (S5) — on Celeb-DF v2, DFDC and '
              'DFDC Preview. **No training.** It reads `work/BAKD_eval`, `work/BAKD_addendum` and `work/BAKD_addendum6` '
              'read-only and writes only to its own folder. Use a T4 GPU and **Run all**; scoring resumes after a lost session.')
+    if deviation:
+        intro += ('\n\n**Deviation 1** (`input/ideas/lightweight-negative-analysis-addendum-14-deviation-1.md`, written '
+                  'before any stress result was seen): the clean-vs-frozen tolerance is 0.02 instead of the locked 0.01, and '
+                  'the mean and 99th percentile of the difference are recorded. Same folder: saved sets and chunks are reused.')
     cells = [nb.v4.new_markdown_cell(f'# {title}\n\n{intro}')]
     cells[0].id = 'bakd-a14c-00-title'
     order = [x for x in ba.cells_from(ba.src) if x[1] in ('setup', 'utils', 'core', 'student')] + stress_cells
@@ -336,6 +368,8 @@ def build_stress(mode, filename, title):
             if name == 'setup':
                 body = rep(body, "MODE = 'full'", f"MODE = {mode!r}", name)
                 body += f"\nSTRESS_STATS = {stress_stats!r}\nSTRESS_CELLS_SHA = {sha!r}   # inserted by build_addendum14.py\n"
+        if deviation and kind == 'code':
+            body = patch_dev1(name, body)
         cell = nb.v4.new_markdown_cell(body) if kind == 'md' else nb.v4.new_code_cell(body)
         cell.id = f'bakd-a14c-{len(cells):02d}-{name}'
         if kind == 'code':
@@ -379,3 +413,5 @@ if __name__ == '__main__':
                  'DRY RUN of addendum 14, part C (a few videos, seed 123) — numbers are NOT results')
     build_stress('addendum14_stress', 'MobileNetV4_addendum14_stress.ipynb',
                  'Addendum 14, part C — perturbation stress test of existing checkpoints (exploratory, scoring only)')
+    build_stress('addendum14_stress', 'MobileNetV4_addendum14_stress_dev1.ipynb',
+                 'Addendum 14, part C, deviation 1 — perturbation stress test (exploratory, scoring only)', deviation=True)

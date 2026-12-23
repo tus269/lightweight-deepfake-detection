@@ -49,7 +49,7 @@ core = avg(74.28, 70.49, 73.41)  # plotted under the shared Xception / CORE labe
 
 # One row per detector, ranked by AUROC; the parameter count is a column at the right.
 # (label, params M, AUROC, group). Groups: ours, same pipeline, DeepfakeBench (published, single runs).
-rows = [("MNV4-S + KD (ours)", 2.49, 74.54, "ours"), ("MNV4-S baseline", 2.49, 71.69, "base"),
+rows = [("MNV4-S + KD", 2.49, 74.54, "ours"), ("MNV4-S baseline", 2.49, 71.69, "base"),
         ("EfficientNet-B0 + KD", 4.01, 76.18, "eff"), ("EfficientNet-B0", 4.01, 75.80, "eff_open"),
         ("CORE", 20.81, core, "bench")] + [(lab.replace("Xception / CORE", "Xception").replace("EffNet-B4", "EfficientNet-B4"),
                                              p, a, "bench") for lab, p, a in bench]
@@ -61,7 +61,7 @@ STYLE = {"ours": dict(marker="*", s=58, color=OURS, edgecolor="white", lw=0.4),
          "eff": dict(marker="D", s=16, color=EFF, edgecolor="white", lw=0.4),
          "eff_open": dict(marker="D", s=16, facecolor="white", edgecolor=EFF, lw=0.8),
          "bench": dict(marker="o", s=16, color=OTHER, edgecolor="white", lw=0.4)}
-TXT = {"ours": OURS, "base": INK, "eff": EFF, "eff_open": EFF, "bench": SLATE}
+TXT = {"ours": INK, "base": INK, "eff": INK, "eff_open": INK, "bench": SLATE}
 
 n = len(rows)
 ypos = list(range(n + 1, 1, -1))                 # top row first; row 0 is the other-protocol row, after a gap
@@ -73,11 +73,11 @@ for y in ypos:
 ax.axhline(0, color=GRID, lw=0.5, zorder=0)
 for (lab, p, a, g), y in zip(rows, ypos):
     ax.scatter(a, y, zorder=3, **STYLE[g])
-    ax.text(a + 0.25, y, f"{a:.1f}" + (" (+2.9 over baseline)" if g == "ours" else ""), fontsize=6.3, color=TXT[g],
+    ax.text(a + 0.25, y, f"{a:.1f}", fontsize=6.3, color=TXT[g],
             va="center", ha="left")
     ax.text(XHI + 0.4, y, f"{p:.1f}", fontsize=6.6, color=TXT[g], va="center", ha="right", clip_on=False)
 # distillation gain of MNV4-S, drawn inside its own row: open circle = the baseline, line = the gain
-yk = ypos[[r[0] for r in rows].index("MNV4-S + KD (ours)")]
+yk = ypos[[r[0] for r in rows].index("MNV4-S + KD")]
 ax.plot([71.69, 74.54], [yk, yk], color=OURS, lw=0.9, zorder=2, solid_capstyle="butt")
 ax.scatter(71.69, yk, marker="o", s=14, facecolor="white", edgecolor=OURS, lw=0.8, zorder=3)
 # a different evaluation protocol, set apart below a dashed rule
@@ -90,8 +90,6 @@ labels = [r[0] for r in rows] + [other[0]]
 ax.set_yticks(ypos + [0], labels)
 for t, g in zip(ax.get_yticklabels(), [r[3] for r in rows] + ["bench"]):
     t.set_color(TXT[g])
-    if g == "ours":
-        t.set_fontweight("bold")
 ax.tick_params(axis="y", length=0, pad=3)
 ax.spines["left"].set_visible(False)
 ax.set_xlim(XLO, XHI)

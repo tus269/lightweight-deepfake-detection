@@ -47,5 +47,12 @@ Folders map to the working repository as `results/addendumN/` = `work/BAKD_adden
 | `addendum9/` | S8 | SRM high-frequency input stem with and without KD |
 | `addendum10/` | S9 | second teacher (Forensics Adapter) against GenD, with a same-session baseline |
 | `addendum11/` | – | existing checkpoints and both teachers scored on DF26; `df26_lock.json` and receipt written before scoring, `df26_audit.json` the confound audit |
+| `addendum12/` | S10 | E0 and KD with deterministic kernels, logit-only KD from GenD and from a teacher assistant, consistent-view KD |
+| `addendum14/session/` | S11 | rerun of E0 and KD with default kernels, seed-first order |
+| `addendum14/controls/` | S10 | shuffled-logit and label-smoothing controls, trained with the Addendum 12 settings |
+| `addendum14/stress/` | – | S1, S2 and S5 checkpoints scored on perturbed development video (after deviation 1, see `preregistration/`) |
+| `addendum16/` | S12 | teacher selected on FF++ alone, with its shuffled control |
+| `addendum17/order/` | S13 | rerun of E0 and KD in arm-first order |
+| `addendum17/fp32_mclip/` | S14 | FP32 training on seed 123 and the frozen MobileCLIP-S0 probe |
 
-Addendum 12 (deterministic reruns, teacher assistant, consistent-view KD) is specified in `preregistration/` and has not been run.
+Addenda 13 and 15 trained nothing; their results are `addendum13.json` and `a15_results.json` in `paper/journal/analysis/`, beside the scripts that wrote them. The pooled estimates over sessions are in `a14_reml.json` and `a14_prediction.json` there. Per-video scores are not included.

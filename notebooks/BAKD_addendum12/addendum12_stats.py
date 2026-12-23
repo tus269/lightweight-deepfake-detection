@@ -131,9 +131,10 @@ def analyse(pred_dir, heldout_dir=None, extra_heldout=()):
                 p = Path(x)/f'{n}.csv.gz'
                 if p.is_file():
                     ex = pd.read_csv(p)
-                    assert set(ex.member) == set(fr.member), f'{p}: other frames'
+                    key = ['video', 'member']          # DF40 reuses frame names across forgery methods
+                    assert set(map(tuple, ex[key].values)) == set(map(tuple, fr[key].values)), f'{p}: other frames'
                     new = [c for c in ex.columns if COL.match(c) and c not in fr.columns]
-                    fr = fr.merge(ex[['member', *new]], on='member', how='left', validate='one_to_one')
+                    fr = fr.merge(ex[[*key, *new]], on=key, how='left', validate='one_to_one')
             v, cols = vt(fr)
             if n == 'DF40':
                 fr['method'] = fr['method'].fillna('real')

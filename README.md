@@ -6,7 +6,7 @@
 
 <p align="center"><sub>Grad-CAM maps and p(fake) of the baseline (E0) and the distilled student (KD) on face crops from FF++, Celeb-DF v2 and WildDeepfake (Supplementary Fig. S4). Qualitative examples only: the maps do not locate the gain.</sub></p>
 
-This repository holds the paper (IEEE Access submission and supplement), the preregistration with all fourteen addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
+This repository holds the paper (IEEE Access submission and supplement), the preregistration with all seventeen addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
 
 We trained MobileNetV4-Conv-Small on FaceForensics++ c23 with hard labels alone or with cached targets from a frozen GenD CLIP ViT-L/14 detector, and compared distillation (KD) with four other training changes:
 
@@ -18,7 +18,7 @@ We trained MobileNetV4-Conv-Small on FaceForensics++ c23 with hard labels alone 
 | **DEG** | strong degradation augmentation (downscale, blur, JPEG) |
 | **RES320** | 320 px input upsampled from the 256 px crops |
 
-The registered comparison (session S1) was repeated in later sessions (S2–S9), each specified in an addendum committed before it ran.
+The registered comparison (session S1) was repeated in later sessions (S2–S14), each specified in an addendum committed before it ran.
 
 ## Main results
 
@@ -29,17 +29,25 @@ The registered comparison (session S1) was repeated in later sessions (S2–S9),
 | S1, registered (4 seeds) | **+3.41** | [2.46, 4.37] |
 | S6, new seeds (101–404) | +0.79 | [−0.94, 2.53] |
 | S7, matched-recipe rerun | +1.01 | [−0.69, 2.72] |
-| Pooled 12 seed pairs (S1, S6, S7) | +1.74 | [0.86, 2.62] |
-| Crossed mixed model (seeds × sessions) | +1.74 | [−0.21, 3.69] |
-| S9, logit-only KD from GenD | +2.35 | [1.62, 3.08] |
-| S9, logit-only KD from Forensics Adapter | +3.21 | [1.84, 4.58] |
+| S10, deterministic kernels | +1.31 | [0.25, 2.37] |
+| S11, rerun, seed-first order | +2.00 | [−0.71, 4.72] |
+| S13, rerun, arm-first order | +1.93 | [0.76, 3.09] |
+| **Four replications (S6, S7, S10, S11), without S1** | **+1.28** | [0.66, 1.90] |
+| Crossed mixed model, S1 and the four replications | +1.71 | [0.89, 2.52] |
+| Same model with S13 added (sensitivity) | +1.74 | [1.10, 2.38] |
+
+| Logit-only KD − same-session baseline | Δ | 90 % interval |
+|---|---|---|
+| S9, from GenD | +2.35 | [1.62, 3.08] |
+| S9, from Forensics Adapter | +3.21 | [1.84, 4.58] |
+| S10, from GenD | +2.40 | [1.37, 3.43] |
 
 In short:
 - In S1, KD was the only lever whose interval cleared the margin; two-thirds of its gain came from Celeb-DF v2.
-- Replications gained about one point each because the baselines rose; the session-aware interval includes zero, and the point estimate is about the size of the drift between sessions.
-- At 5 % false-positive rate, S1 KD detected 4.41 more fakes per hundred (2.03 to 6.80).
-- On independent cohorts, no session showed a reliable KD gain on DeepFakeDetection or WildDeepfake. On DF26 (2025–2026 generated video, every subset flagged by the confound audit) the registered distilled students scored lower than the baseline.
-- With KD, the student matches a same-pipeline EfficientNet-B0 at video level and runs 2.5 (PyTorch) to 4 (ONNX Runtime) times faster on one CPU thread.
+- Every later baseline on the registered seeds scored higher than the S1 baseline. The pooled gain excludes zero but does not clear the margin; for one new session with four seeds the 90 % prediction interval is −0.29 to 3.70 (post hoc).
+- Giving each frame another frame's teacher logits removed the logit-only gain. A teacher selected on FF++ alone was too weak to test leakage through teacher selection.
+- On independent cohorts, registered KD gained in none of six sessions on DeepFakeDetection (S7 showed a loss) and in one of six (S10) on WildDeepfake. On DF26 (2026 generated video, every subset flagged by the confound audit), where teachers and baseline scored near chance, it scored lower than the baseline.
+- With KD, the student matches a teacher-free EfficientNet-B0 from the same pipeline (another session) on 3-OOD at video level, and runs 2.5 (PyTorch) to 3.2–4.0 (ONNX Runtime) times faster on one Xeon CPU thread; the PyTorch ratio was 1.6 on a second machine.
 
 All verdicts, intervals and deviations are in [`paper/journal/access/main.pdf`](paper/journal/access/main.pdf) and [`paper/journal/supplement_short.pdf`](paper/journal/supplement_short.pdf). The earlier preprint version is [`paper/main.pdf`](paper/main.pdf).
 
@@ -50,7 +58,7 @@ paper/
   journal/access/       IEEE Access manuscript (LaTeX source, PDF, figures, bibliography)
   journal/              supplement, tables, figures, and analysis/ (post-hoc analyses and figure scripts)
   main.qmd, main.pdf    earlier preprint version (Quarto) and figures/ with their scripts
-preregistration/        plan (H1–H5), addenda 1–12, archive/ (frozen sources + SHA256SUMS)
+preregistration/        plan (H1–H5), addenda 1–17 with their lock files, archive/ (frozen sources + SHA256SUMS)
 notebooks/              one folder per Colab notebook; names match the Google Drive work folders
   BAKD_eval/            S1: registered run (21 runs, evaluation, held-out sets, H1–H5)
   BAKD_addendum/        addendum 1 (S2): loss ablations, label smoothing, EfficientNet-B0, fourth seeds
@@ -58,7 +66,10 @@ notebooks/              one folder per Colab notebook; names match the Google Dr
   BAKD_addendum3/       addendum 3: latency and UADFV
   BAKD_reanalysis/      addendum 4: final-epoch checkpoints, threshold and calibration metrics
   BAKD_addendum5..11/   addenda 5–11 (S4–S9, DF26 scoring)
-  BAKD_addendum12/      addendum 12: deterministic reruns, teacher assistant, consistent-view KD (not yet run)
+  BAKD_addendum12/      addendum 12 (S10): deterministic reruns, teacher assistant, consistent-view KD
+  BAKD_addendum14/      addendum 14 (S11, S10 controls): rerun, shuffled logits, label smoothing, perturbation test
+  BAKD_addendum16/      addendum 16 (S12): teacher selected on FF++ alone
+  BAKD_addendum17/      addendum 17 (S13, S14): arm-first order, FP32 training, MobileCLIP-S0 probe
   BAKD_diag/, BAKD_pilot/, BAKD_figures/, FFHQ_copy/   diagnostics, pilot and shared core, figure notebook, FFHQ copy helper
 analysis/               registered statistics scripts and their tests, check_paper_numbers.py
 results/                result files behind the tables and figures (see results/README.md)
@@ -74,9 +85,9 @@ Every notebook is **generated** by the `build_*.py` script next to it from plain
 | data selection, teacher caching, training loop, evaluation, held-out lock | [`notebooks/BAKD_eval/notebook_cells.py`](notebooks/BAKD_eval/notebook_cells.py) |
 | H1–H5 statistics | [`analysis/seed_stats.py`](analysis/seed_stats.py), [`analysis/h4h5_stats.py`](analysis/h4h5_stats.py) |
 | arms of each addendum | `notebooks/BAKD_addendum*/build_*.py` and their `*_stats.py` |
-| post-hoc analyses (pooling, mixed model, low-FPR, DF26 adjustment) | [`paper/journal/analysis/`](paper/journal/analysis/) |
+| post-hoc analyses (pooling, mixed model, low-FPR, DF26 adjustment) and the scoring-only addenda 13 and 15 | [`paper/journal/analysis/`](paper/journal/analysis/) |
 
-The scripts in `paper/journal/analysis/` read result files at their working-repository paths: `work/<folder>/results/` corresponds to `results/` here (see `results/README.md` for the mapping) and `output/data-analysis/` to `analysis/`. `q1_reanalysis.py` and `dev_confound_audit.py` also need per-video score files from Google Drive; set `DRIVE_CACHE` to a local copy.
+The scripts in `paper/journal/analysis/` read result files at their working-repository paths: `work/<folder>/results/` corresponds to `results/` here (see `results/README.md` for the mapping) and `output/data-analysis/` to `analysis/`. `q1_reanalysis.py`, `dev_confound_audit.py`, `a15_rescoring.py`, `cohort_review.py` and `review_round3.py` also need per-video score files from Google Drive; set `DRIVE_CACHE` to a local copy (`cohort_review.py` expects it in `drive_cache/` next to the script).
 
 ## Reproducing
 
@@ -95,12 +106,12 @@ python analysis/check_paper_numbers.py
 **Steps.**
 1. Open `notebooks/BAKD_eval/MobileNetV4_paper_final.ipynb` in Colab (GPU runtime) and choose **Run all**; finished work is skipped after a disconnect. `*_dryrun.ipynb` variants run the same code on tiny data.
 2. Run each addendum notebook the same way; its `RUN_GUIDE.md` or guide file lists prerequisites.
-3. Test the statistics code locally: `python analysis/test_seed_stats.py` (and the `test_*.py` files next to each addendum).
+3. Test the statistics code locally: `python analysis/test_seed_stats.py` (several minutes) and the `test_*.py` files next to each addendum; `paper/journal/analysis/test_a15_rescoring.py` needs the working-repository layout.
 4. Build the manuscript: `cd paper/journal/access && latexmk -pdf main.tex` (needs the IEEE Access LaTeX template files, which are not included here).
 
 ## Preregistration
 
-The plan in [`preregistration/`](preregistration/) fixed H1–H5, the ±1.5-point margin, the seeds and the decision rules before any registered run, and the held-out frame lists were hash-locked on 2026-11-23 (lock SHA-256 `5809dd74…`). Each addendum was committed before its run; later material is labelled post hoc in the paper. `preregistration/archive/` is a byte-identical copy of the frozen sources:
+The plan in [`preregistration/`](preregistration/) fixed H1–H5, the ±1.5-point margin, the seeds and the decision rules before any registered run, and the held-out frame lists were hash-locked on 2026-11-23 (lock SHA-256 `5809dd74…`). Each addendum was committed before its run, and Addenda 13–17 also have a lock file with their SHA-256; later material is labelled post hoc in the paper. `preregistration/archive/` is a byte-identical copy of the frozen sources:
 
 ```bash
 cd preregistration/archive && sha256sum -c SHA256SUMS.txt

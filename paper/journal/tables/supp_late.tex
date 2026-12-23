@@ -1,0 +1,103 @@
+\begin{table*}[!htbp]
+\centering
+\caption{Same-session contrasts of S10 to S13 (Addenda 12, 14, 16, 17; post hoc; four seeds; video AUROC points, mean and 90\% $t$-interval; bold: interval excludes zero). Logit KD: logit-only KD from GenD unless stated; TA: from a distilled EfficientNet-B0 teacher assistant; CV: consistent-view KD; Shuffled: GenD logits permuted among frames of the same label; LS: label smoothing; FF-T: frozen CLIP ViT-L/14 with a logistic head trained and selected on FF++ only. S12 rows are taken against the S10 baseline, trained on another machine, and are descriptive. 2-OOD was not computed for the Addendum 12 arms.}
+\label{tab:supp-late}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Session & Contrast & 3-OOD & 2-OOD & DFD & WildDF \\
+\midrule
+S10 & KD $-$ E0 & $\mathbf{+1.31}$ \ci{0.25}{2.37} & $+0.94$ \ci{-0.30}{2.19} & $-0.71$ \ci{-2.34}{0.93} & $\mathbf{+4.45}$ \ci{1.71}{7.18} \\
+S10 & Logit KD $-$ E0 & $\mathbf{+2.40}$ \ci{1.37}{3.43} & $\mathbf{+1.85}$ \ci{1.26}{2.44} & $+0.29$ \ci{-0.40}{0.98} & $\mathbf{+4.19}$ \ci{1.56}{6.82} \\
+S10 & Logit KD $-$ Shuffled & $\mathbf{+2.30}$ \ci{1.34}{3.25} & $\mathbf{+1.92}$ \ci{1.37}{2.48} & $\mathbf{+1.24}$ \ci{0.08}{2.41} & $\mathbf{+4.00}$ \ci{0.42}{7.59} \\
+S10 & Logit KD $-$ LS & $\mathbf{+1.35}$ \ci{0.16}{2.54} & $+1.30$ \ci{-0.20}{2.80} & $-0.43$ \ci{-1.48}{0.62} & $+1.80$ \ci{-0.48}{4.07} \\
+S10 & Shuffled $-$ E0 & $+0.10$ \ci{-1.07}{1.27} & $-0.07$ \ci{-1.17}{1.03} & $-0.95$ \ci{-2.39}{0.48} & $+0.19$ \ci{-4.30}{4.67} \\
+S10 & LS $-$ E0 & $+1.05$ \ci{-0.30}{2.40} & $+0.55$ \ci{-0.56}{1.66} & $+0.72$ \ci{-0.60}{2.04} & $\mathbf{+2.39}$ \ci{0.52}{4.27} \\
+S10 & Logit KD (TA) $-$ E0 & $+0.49$ \ci{-1.19}{2.16} & --- & $+0.02$ \ci{-0.85}{0.90} & $\mathbf{+3.62}$ \ci{0.94}{6.30} \\
+S10 & Logit KD (TA) $-$ Logit KD & $\mathbf{-1.91}$ \ci{-3.64}{-0.19} & --- & $-0.27$ \ci{-1.60}{1.07} & $-0.57$ \ci{-2.70}{1.56} \\
+S10 & CV KD $-$ E0 & $\mathbf{+2.04}$ \ci{0.57}{3.51} & --- & $\mathbf{+1.32}$ \ci{0.49}{2.15} & $+4.26$ \ci{-0.47}{8.98} \\
+S11 & KD $-$ E0 & $+2.00$ \ci{-0.71}{4.72} & $+1.40$ \ci{-0.57}{3.38} & $-0.58$ \ci{-1.92}{0.75} & $+1.47$ \ci{-0.57}{3.51} \\
+S12 & Logit KD (FF-T) $-$ E0 (S10) & $+0.66$ \ci{-0.08}{1.40} & $+1.05$ \ci{-0.68}{2.78} & $-0.64$ \ci{-2.98}{1.69} & $\mathbf{+4.73}$ \ci{2.52}{6.94} \\
+S12 & Logit KD (FF-T) $-$ Shuffled FF-T & $-0.56$ \ci{-2.66}{1.54} & $+0.49$ \ci{-2.40}{3.39} & $-0.32$ \ci{-2.98}{2.35} & $+2.16$ \ci{-1.83}{6.14} \\
+S13 & KD $-$ E0 & $\mathbf{+1.93}$ \ci{0.76}{3.09} & $+1.38$ \ci{-0.34}{3.10} & $-0.18$ \ci{-1.71}{1.34} & $+0.72$ \ci{-2.21}{3.64} \\
+S13 & E0 $-$ E0 (S11), run order & $+0.08$ \ci{-1.24}{1.39} & $+0.34$ \ci{-0.22}{0.89} & $-0.40$ \ci{-2.16}{1.36} & $-0.69$ \ci{-2.97}{1.59} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\caption{Pooled estimates of the registered KD gain on 3-OOD (post hoc). REML: crossed model $Y \sim \text{arm} + (1|\text{seed}) + (1|\text{session}) + (1|\text{arm:session})$, 90\% $t$-interval on sessions $-$ 1 degrees of freedom; session means: $t$-interval over the per-session KD $-$ E0 means. S10 and S11 were added after the three-session interval was known to include zero; S13 was added after the five-session fit. Prediction: 90\% interval for the KD $-$ E0 mean of one new session with four seeds, $\hat\beta \pm t_{0.95,4}\,(\mathrm{se}^2+2\sigma^2_{a\times s}+2\sigma^2_{\varepsilon}/4)^{1/2}$ (script analysis/a14\_prediction.py).}
+\label{tab:supp-late-pool}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Estimate & Sessions & Gain \\
+\midrule
+REML (Addendum 13) & S1, S6, S7 & $+1.74$ \ci{-0.21}{3.69} \\
+REML (Addendum 14, primary) & + S10, S11 & $+1.71$ \ci{0.89}{2.52} \\
+REML & + S13 & $+1.74$ \ci{1.10}{2.38} \\
+Session means & S1, S6, S7, S10, S11 & $+1.71$ \ci{0.70}{2.71} \\
+Session means & + S13 & $+1.74$ \ci{0.96}{2.52} \\
+Replications only & S6, S7, S10, S11 & $+1.28$ \ci{0.66}{1.90} \\
+Replications only & + S13 & $+1.41$ \ci{0.89}{1.92} \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Five-session REML: new session and leave-one-session-out}} \\
+Prediction, new session, 4 seeds & --- & $+1.71$ [$-$0.29, 3.70] \\
+Without S1 & S6, S7, S10, S11 & $+1.28$ \ci{0.57}{1.99} \\
+Without S6 & S1, S7, S10, S11 & $+1.93$ \ci{0.92}{2.95} \\
+Without S7 & S1, S6, S10, S11 & $+1.88$ \ci{0.80}{2.95} \\
+Without S10 & S1, S6, S7, S11 & $+1.80$ \ci{0.68}{2.93} \\
+Without S11 & S1, S6, S7, S10 & $+1.63$ \ci{0.50}{2.77} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table*}[!htbp]
+\centering
+\caption{Perturbation stress test (Addendum 14 part C, exploratory): seed-paired gain from distillation on 3-OOD video AUROC under each perturbation applied to the test frames, mean and 90\% $t$-interval over four seeds. MNV4-S: S1 checkpoints; EfficientNet-B0: S2; MobileNetV3-L: S5. JPEG: re-compression quality; blur and noise: Gaussian $\sigma$ (noise on the 0--255 scale); down: bilinear down- and up-sampling by the factor. Clean scores were recomputed and matched the frozen scores within 0.02 in probability (deviation 1; registered tolerance 0.01).}
+\label{tab:supp-stress}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Condition & E0 (MNV4-S) & KD (MNV4-S) & MNV4-S: KD $-$ E0 & EffB0: KD $-$ no KD & MNV3-L: KD $-$ no KD \\
+\midrule
+Clean & 74.89 & 78.15 & $+3.27$ \ci{2.44}{4.10} & $+0.17$ \ci{-0.41}{0.75} & $+1.66$ \ci{0.82}{2.50} \\
+JPEG 90 & 73.94 & 77.84 & $+3.91$ \ci{2.47}{5.34} & $+0.22$ \ci{-0.13}{0.56} & $+1.37$ \ci{0.43}{2.30} \\
+JPEG 70 & 72.01 & 76.97 & $+4.95$ \ci{2.46}{7.45} & $+0.68$ \ci{0.29}{1.08} & $+1.25$ \ci{0.69}{1.81} \\
+JPEG 50 & 69.19 & 74.42 & $+5.23$ \ci{1.64}{8.82} & $+1.62$ \ci{1.35}{1.89} & $+1.29$ \ci{0.50}{2.08} \\
+Blur 1 & 64.87 & 70.45 & $+5.58$ \ci{4.70}{6.47} & $+3.48$ \ci{0.47}{6.48} & $+3.21$ \ci{2.13}{4.28} \\
+Blur 2 & 55.10 & 59.89 & $+4.79$ \ci{1.42}{8.17} & $+5.15$ \ci{3.63}{6.66} & $+6.45$ \ci{3.61}{9.28} \\
+Blur 3 & 51.33 & 53.82 & $+2.49$ \ci{-1.62}{6.60} & $+2.00$ \ci{-1.06}{5.05} & $+1.79$ \ci{-0.69}{4.26} \\
+Noise 5 & 62.64 & 68.21 & $+5.57$ \ci{2.39}{8.75} & $+1.68$ \ci{0.20}{3.16} & $-0.46$ \ci{-1.87}{0.95} \\
+Noise 10 & 59.46 & 61.09 & $+1.63$ \ci{0.22}{3.04} & $+7.06$ \ci{3.85}{10.26} & $+3.53$ \ci{0.18}{6.88} \\
+Noise 20 & 56.80 & 57.24 & $+0.44$ \ci{-2.14}{3.01} & $-0.21$ \ci{-7.49}{7.06} & $+4.35$ \ci{-1.38}{10.09} \\
+Down 2 & 61.97 & 67.86 & $+5.88$ \ci{4.11}{7.66} & $+5.59$ \ci{2.64}{8.55} & $+6.90$ \ci{5.10}{8.69} \\
+Down 3 & 63.28 & 66.42 & $+3.14$ \ci{-0.59}{6.87} & $+3.97$ \ci{0.28}{7.66} & $+4.71$ \ci{1.72}{7.71} \\
+Down 4 & 62.62 & 63.91 & $+1.29$ \ci{-1.69}{4.26} & $+2.99$ \ci{-0.60}{6.58} & $+2.55$ \ci{0.20}{4.90} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table}[!htbp]
+\centering
+\caption{FP32 training and the MobileCLIP-S0 linear probe (Addendum 17 parts B and C, S14, descriptive): video AUROC (\%), best-validation checkpoint. F: FP32 training, seed 123; D: the S10 mixed-precision runs of seed 123; probe: logistic head on frozen MobileCLIP-S0 image features, one fit.}
+\label{tab:supp-late-fp32}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Set & E0-F & KD-F & E0-D & KD-D & Probe \\
+\midrule
+FF++ test & 97.97 & 97.78 & 97.88 & 97.87 & 78.70 \\
+CDF & 80.26 & 83.73 & 82.30 & 80.89 & 77.16 \\
+DFDC & 72.79 & 73.57 & 74.00 & 73.67 & 57.84 \\
+DFDCP & 76.42 & 77.83 & 74.67 & 79.93 & 69.51 \\
+3-OOD & 76.49 & 78.38 & 76.99 & 78.16 & 68.17 \\
+2-OOD & 74.60 & 75.70 & 74.34 & 76.80 & 63.68 \\
+\bottomrule
+\end{tabular}
+\end{table}

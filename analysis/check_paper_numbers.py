@@ -9,6 +9,8 @@ Runs on CPU in seconds, needs only numpy, pandas and scipy:   python analysis/ch
    results/paper_run/seed_stats.json; the 3-decimal CSV must agree with them to 0.001.
 3. The exploratory addendum differences (Table III) are read from results/addendum/addendum_results.json.
 4. The seed-42 retraining, the UADFV contrasts and the latency ratios are read from results/addendum2_seed42 and results/addendum3.
+5. The KD contrasts of the later sessions (S6, S9 to S13), the shuffled-logit control and the pooled models are read from the
+   addendum result files and paper/journal/analysis; addendum lock files must match their documents.
 """
 import hashlib, json, re, sys
 from pathlib import Path
@@ -102,6 +104,44 @@ for i, f in enumerate(SESSIONS):
 ms2 = [{k: v['median_ms'] for k, v in json.loads(f.read_text(encoding='utf-8'))['results'].items()} for f in SESSIONS]
 worst = max(abs(ms2[1][k] - ms2[0][k]) / ms2[0][k] for k in ms2[0] if 'onnxruntime-cpu' in k)
 check(round(100 * worst) == 28, f'largest ONNX Runtime difference between sessions {100 * worst:.0f} %   (paper: up to 28 %)')
+
+print('5. later sessions, pooled estimates and addendum locks (exploratory)')
+
+
+def load(p):
+    return json.loads((RES/p).read_text(encoding='utf-8'))
+
+
+def same(c, want, label):
+    got = (round(c['mean'], 2), round(c['ci90'][0], 2), round(c['ci90'][1], 2))
+    check(got == want, f'{label} {got[0]:+.2f} [{got[1]:.2f}, {got[2]:.2f}]   (paper {want[0]:+.2f} [{want[1]:.2f}, {want[2]:.2f}])')
+
+
+a10, a12 = (load(f'addendum{n}/addendum{n}_results.json')['contrasts_3ood'] for n in (10, 12))
+a16 = load('addendum16/addendum16_results.json')['primary']
+same(load('addendum7/addendum7_results.json')['contrasts_3ood']['KD - E0']['new'], (0.79, -0.94, 2.53), 'S6 KD - E0')
+same(a10['KDL-G - E0-S'], (2.35, 1.62, 3.08), 'S9 logit KD, GenD')
+same(a10['KDL-FA - E0-S'], (3.21, 1.84, 4.58), 'S9 logit KD, FA')
+same(a12['KD-D - E0-D'], (1.31, 0.25, 2.37), 'S10 KD - E0')
+same(a12['KDL-G-D - E0-D'], (2.40, 1.37, 3.43), 'S10 logit KD, GenD')
+same(load('addendum14/session/addendum14_session_results.json')['primary']['KD-N - E0-N (ood3)'], (2.00, -0.71, 4.72), 'S11 KD - E0')
+same(load('addendum14/controls/addendum14_controls_results.json')['primary']['KDL-G-D - SHUF-D (ood2)'], (1.92, 1.37, 2.48),
+     'S10 logit KD - shuffled, 2-OOD')
+same(a16['KDL-FF - E0-D (ood3)'], (0.66, -0.08, 1.40), 'S12 FF++-only teacher - E0')
+same(load('addendum17/order/addendum17_order_results.json')['secondary']['KD-O - E0-O (ood3)'], (1.93, 0.76, 3.09), 'S13 KD - E0')
+JA = RES.parent/'paper'/'journal'/'analysis'
+reml = json.loads((JA/'a14_reml.json').read_text(encoding='utf-8'))
+for key, want, label in (('three_sessions_S1_S6_S7', (1.74, -0.21, 3.69), 'three-session model'),
+                         ('five_sessions_registered', (1.71, 0.89, 2.52), 'five-session model'),
+                         ('six_sessions_posthoc_add_A17A', (1.74, 1.10, 2.38), 'six-session model')):
+    same(dict(mean=reml[key]['beta_kd'], ci90=reml[key]['t_ci90_df_sess']), want, label)
+by = reml['five_sessions_registered']['kd_gain_by_session']
+d = np.array([x for k, x in by.items() if k != 'S1'])
+h = stats.t.ppf(0.95, len(d) - 1) * d.std(ddof=1) / np.sqrt(len(d))
+same(dict(mean=d.mean(), ci90=(d.mean() - h, d.mean() + h)), (1.28, 0.66, 1.90), 'four replications')
+for f in sorted((RES.parent/'preregistration').glob('addendum-*.lock')):
+    want, name = f.read_text(encoding='utf-8').splitlines()[0].split(' *')
+    check(sha(f.parent/Path(name).name) == want, f'{f.name} matches {Path(name).name}')
 
 print('\nALL CHECKS PASSED' if not failures else f'\n{len(failures)} CHECK(S) FAILED')
 sys.exit(1 if failures else 0)

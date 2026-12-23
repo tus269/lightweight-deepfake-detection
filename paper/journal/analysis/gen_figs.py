@@ -161,10 +161,10 @@ def perdataset():
             # Put label left of CI when mean < 0 and right CI bound sits near 0 to avoid overlapping the 0 spine
             if r["mean"] < 0 and ds != "FFpp_test" and abs(r["ci90"][1]) < 1.8 and r["ci90"][0] > -6.5:
                 ax.annotate(num(r["mean"], "{:+.1f}"), (r["ci90"][0], yi), xytext=(-2.5, 0), textcoords="offset points",
-                            fontsize=6, color=c, va="center", ha="right")
+                            fontsize=6, color=SLATE, va="center", ha="right")
             else:
                 ax.annotate(num(r["mean"], "{:+.1f}"), (r["ci90"][1], yi), xytext=(2.5, 0), textcoords="offset points",
-                            fontsize=6, color=c, va="center", ha="left")
+                            fontsize=6, color=SLATE, va="center", ha="left")
         ax.set_title(DS[ds], fontsize=7, color=INK, pad=3)
         ax.grid(axis="x", color=GRID, lw=0.4)
         ax.set_xlim(-10.5, 13.8) if ds != "FFpp_test" else ax.set_xlim(-2.5, 3.2)
@@ -223,7 +223,7 @@ def cohorts():
               ("WildDeepfake", d["cohort_delta"]["WildDF"], "WildDF"),
               ("UADFV (98 videos)", d["cohort_delta"]["UADFV"], "UADFV")]
     fig, axes = plt.subplots(1, 4, figsize=(7.16, 2.35), sharey=True)
-    fig.subplots_adjust(left=0.155, right=0.995, top=0.86, bottom=0.17, wspace=0.10)
+    fig.subplots_adjust(left=0.155, right=0.995, top=0.82, bottom=0.17, wspace=0.10)
     for ax, (title, vals, key) in zip(axes, panels):
         ax.axvspan(-1.5, 1.5, color=BAND, lw=0, zorder=0)
         ax.axvline(0, color=MUTED, lw=0.5, zorder=1)
@@ -243,8 +243,11 @@ def cohorts():
         if ax is not axes[0]:
             ax.tick_params(axis="y", length=0)
     axes[0].set_yticks(range(len(order)), [full[a] for a in order], fontsize=6.4)
-    for t, a in zip(axes[0].get_yticklabels(), order):
-        t.set_color(role(a))
+    from matplotlib.lines import Line2D
+    fig.legend(handles=[Line2D([0], [0], marker="o", lw=0, ms=4, color=c, label=l) for c, l in
+                        ((OURS, "Distillation (MNV4-S)"), (EFF, "EfficientNet-B0"), (BASE, "Teacher-free (MNV4-S)"))],
+               loc="upper center", bbox_to_anchor=(0.575, 1.0), ncol=3, frameon=False, fontsize=6.2,
+               handletextpad=0.2, columnspacing=1.4)
     axes[0].set_ylim(-0.7, len(order) - 0.3)
     fig.text(0.575, 0.02, "Change against the S1 baseline (AUROC points)", ha="center", va="bottom",
              fontsize=7.0, color=INK)
