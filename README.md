@@ -6,7 +6,7 @@
 
 <p align="center"><sub>Grad-CAM maps and p(fake) of the baseline (E0) and the distilled student (KD) on face crops from FF++, Celeb-DF v2 and WildDeepfake (Supplementary Fig. S4). Qualitative examples only: the maps do not locate the gain.</sub></p>
 
-**Paper:** under review. A link to the manuscript will be added here once it is public.
+**Paper:** manuscript in preparation. A link to the manuscript will be added here once it is public.
 
 This repository holds the preregistration with all seventeen addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
 
