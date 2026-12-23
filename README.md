@@ -6,7 +6,9 @@
 
 <p align="center"><sub>Grad-CAM maps and p(fake) of the baseline (E0) and the distilled student (KD) on face crops from FF++, Celeb-DF v2 and WildDeepfake (Supplementary Fig. S4). Qualitative examples only: the maps do not locate the gain.</sub></p>
 
-This repository holds the paper (IEEE Access submission and supplement), the preregistration with all seventeen addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
+**Paper:** under review. A link to the manuscript will be added here once it is public.
+
+This repository holds the preregistration with all seventeen addenda, the Colab notebooks that produced every number, the result files, and the statistics and figure code.
 
 We trained MobileNetV4-Conv-Small on FaceForensics++ c23 with hard labels alone or with cached targets from a frozen GenD CLIP ViT-L/14 detector, and compared distillation (KD) with four other training changes:
 
@@ -49,15 +51,16 @@ In short:
 - On independent cohorts, registered KD gained in none of six sessions on DeepFakeDetection (S7 showed a loss) and in one of six (S10) on WildDeepfake. On DF26 (2026 generated video, every subset flagged by the confound audit), where teachers and baseline scored near chance, it scored lower than the baseline.
 - With KD, the student matches a teacher-free EfficientNet-B0 from the same pipeline (another session) on 3-OOD at video level, and runs 2.5 (PyTorch) to 3.2–4.0 (ONNX Runtime) times faster on one Xeon CPU thread; the PyTorch ratio was 1.6 on a second machine.
 
-All verdicts, intervals and deviations are in [`paper/journal/access/main.pdf`](paper/journal/access/main.pdf) and [`paper/journal/supplement_short.pdf`](paper/journal/supplement_short.pdf). The earlier preprint version is [`paper/main.pdf`](paper/main.pdf).
+The paper and its supplement give all verdicts, intervals and deviations; the files behind them are in [`results/`](results/) and [`paper/journal/analysis/`](paper/journal/analysis/).
 
 ## Repository layout
 
 ```
 paper/
-  journal/access/       IEEE Access manuscript (LaTeX source, PDF, figures, bibliography)
-  journal/              supplement, tables, figures, and analysis/ (post-hoc analyses and figure scripts)
-  main.qmd, main.pdf    earlier preprint version (Quarto) and figures/ with their scripts
+  journal/analysis/     post-hoc analyses, table and figure scripts, and their result files
+  journal/figures/      figures written by those scripts
+  journal/tables/       LaTeX tables written by those scripts
+  figures/              method and cost figures with their scripts
 preregistration/        plan (H1–H5), addenda 1–17 with their lock files, archive/ (frozen sources + SHA256SUMS)
 notebooks/              one folder per Colab notebook; names match the Google Drive work folders
   BAKD_eval/            S1: registered run (21 runs, evaluation, held-out sets, H1–H5)
@@ -107,7 +110,6 @@ python analysis/check_paper_numbers.py
 1. Open `notebooks/BAKD_eval/MobileNetV4_paper_final.ipynb` in Colab (GPU runtime) and choose **Run all**; finished work is skipped after a disconnect. `*_dryrun.ipynb` variants run the same code on tiny data.
 2. Run each addendum notebook the same way; its `RUN_GUIDE.md` or guide file lists prerequisites.
 3. Test the statistics code locally: `python analysis/test_seed_stats.py` (several minutes) and the `test_*.py` files next to each addendum; `paper/journal/analysis/test_a15_rescoring.py` needs the working-repository layout.
-4. Build the manuscript: `cd paper/journal/access && latexmk -pdf main.tex` (needs the IEEE Access LaTeX template files, which are not included here).
 
 ## Preregistration
 
@@ -125,4 +127,4 @@ The experiments build on [GenD](https://github.com/yermandy/GenD) (teacher), [Fo
 
 ## License
 
-Code is released under the [MIT License](LICENSE). The paper text, figures and preregistration documents are released under [CC BY 4.0](LICENSE-CC-BY-4.0.md). Datasets, teachers and pretrained backbones keep their own licences.
+Code is released under the [MIT License](LICENSE). The figures, tables and preregistration documents are released under [CC BY 4.0](LICENSE-CC-BY-4.0.md). Datasets, teachers and pretrained backbones keep their own licences.

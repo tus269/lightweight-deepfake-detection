@@ -4,7 +4,7 @@ Copyright (c) 2026 The authors.
 
 The following parts of this repository are licensed under the Creative Commons Attribution 4.0 International License:
 
-- `paper/` — manuscript text, PDF and figures (the figure scripts `paper/figures/gen_*.py` are code and fall under the MIT License);
+- `paper/` — figures and tables (the scripts in `paper/figures/` and `paper/journal/analysis/` are code and fall under the MIT License);
 - `preregistration/*.md` — the pre-registered plan and the addendum;
 - `README.md`.
 
