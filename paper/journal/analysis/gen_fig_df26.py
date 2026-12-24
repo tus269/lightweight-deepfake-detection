@@ -9,6 +9,7 @@ Reads frozen work/BAKD_addendum11/results/addendum11_results.json and df26_audit
 Writes ../figures/fig_df26.{pdf,png}.
 """
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -21,6 +22,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 OUT = HERE.parent / "figures"
 OUT.mkdir(exist_ok=True)
+STACKED = "--stacked" in sys.argv  # python gen_fig_df26.py --stacked DIR: larger, panels one above the other
+if STACKED:
+    OUT = Path(sys.argv[sys.argv.index("--stacked") + 1]).resolve()
+K = 1.35 if STACKED else 1.0
 
 A11 = json.loads((ROOT / "work/BAKD_addendum11/results/addendum11_results.json").read_text(encoding="utf-8"))
 AUD = json.loads((ROOT / "work/BAKD_addendum11/results/df26_audit.json").read_text(encoding="utf-8"))
@@ -105,9 +110,9 @@ forest_rows = [
     ("+ Degradation (4s)", diffs("DEG", s4, e0_4), BASE, "o"),
 ]
 
-fig = plt.figure(figsize=(7.16, 2.90))
-ax1 = fig.add_axes([0.125, 0.30, 0.365, 0.54])
-ax2 = fig.add_axes([0.675, 0.16, 0.31, 0.69])
+fig = plt.figure(figsize=(6.3, 5.6) if STACKED else (7.16, 2.90))
+ax1 = fig.add_axes([0.20, 0.655, 0.78, 0.28] if STACKED else [0.125, 0.30, 0.365, 0.54])
+ax2 = fig.add_axes([0.26, 0.07, 0.70, 0.36] if STACKED else [0.675, 0.16, 0.31, 0.69])
 
 # Draw Panel (a)
 from matplotlib.colors import LinearSegmentedColormap
@@ -117,29 +122,29 @@ for i in range(M.shape[0]):
     for j in range(M.shape[1]):
         val = M[i, j]
         txt_col = "white" if (val < 26 or val > 74) else INK
-        ax1.text(j, i, f"{val:.0f}", ha="center", va="center", fontsize=5.8, color=txt_col)
+        ax1.text(j, i, f"{val:.0f}", ha="center", va="center", fontsize=5.8 * K, color=txt_col)
 
 # Horizontal divider between teachers and students
 ax1.axhline(1.5, color="white", lw=1.4, zorder=4)
-ax1.set_yticks(range(len(row_specs)), [r[0] for r in row_specs], fontsize=6.15)
-ax1.set_xticks(range(len(gens)), [gen_labels[g] for g in gens], rotation=48, ha="right", fontsize=5.9)
+ax1.set_yticks(range(len(row_specs)), [r[0] for r in row_specs], fontsize=6.15 * K)
+ax1.set_xticks(range(len(gens)), [gen_labels[g] for g in gens], rotation=48, ha="right", fontsize=5.9 * K)
 for j, (sep, g) in enumerate(zip(br_sep, gens)):
     png_sep = aud_gens[g]["png_bytes"]["sep"]
     tag = f"{sep:.2f}*" if (sep < 0.75 and png_sep >= 0.75) else f"{sep:.2f}"
-    ax1.text(j, -0.78, tag, ha="center", va="center", fontsize=5.55,
+    ax1.text(j, -0.78, tag, ha="center", va="center", fontsize=5.55 * K,
              color=WARM if sep >= 0.75 else SLATE)
-ax1.text(-0.62, -0.78, "bit-rate sep.", ha="right", va="center", fontsize=5.55, color=INK, style="italic")
+ax1.text(-0.62, -0.78, "bit-rate sep.", ha="right", va="center", fontsize=5.55 * K, color=INK, style="italic")
 ax1.set_ylim(len(row_specs) - 0.5, -1.2)
 for s in ax1.spines.values():
     s.set_visible(False)
 ax1.tick_params(length=0, pad=2)
-fig.text(0.015, 0.945, "(a) Video AUROC (%) per generator", fontsize=6.9, color=INK, ha="left", va="top")
+fig.text(0.015, 0.995 if STACKED else 0.945, "(a) Video AUROC (%) per generator", fontsize=6.9 * K, color=INK, ha="left", va="top")
 
-cax = fig.add_axes([0.125, 0.06, 0.365, 0.033])
+cax = fig.add_axes([0.20, 0.515, 0.78, 0.014] if STACKED else [0.125, 0.06, 0.365, 0.033])
 cb = fig.colorbar(im, cax=cax, orientation="horizontal", extend="both")
 cb.set_ticks([20, 35, 50, 65, 80])
 cb.set_ticklabels(["20 (inv.)", "35", "50 (chance)", "65", "80"])
-cb.ax.tick_params(labelsize=5.6, length=1.8, pad=1.5)
+cb.ax.tick_params(labelsize=5.6 * K, length=1.8, pad=1.5)
 cb.outline.set_linewidth(0.5)
 cb.outline.set_edgecolor(MUTED)
 
@@ -159,18 +164,18 @@ for i, (lab, d, col, mk) in enumerate(forest_rows):
     if i == 3:
         ax2.axhline(y - 0.5, color=GRID, lw=0.75, ls="--", zorder=1)
 
-ax2.set_yticks(range(n_f), [r[0] for r in forest_rows][::-1], fontsize=6.0)
+ax2.set_yticks(range(n_f), [r[0] for r in forest_rows][::-1], fontsize=6.0 * K)
 ax2.tick_params(axis="y", length=0, pad=2)
-ax2.tick_params(axis="x", length=2, pad=1.5, labelsize=6.0)
+ax2.tick_params(axis="x", length=2, pad=1.5, labelsize=6.0 * K)
 ax2.set_xlim(-15.5, 18.5)
 ax2.set_xticks([-10, -5, 0, 5, 10, 15])
 ax2.set_ylim(-0.65, n_f + 0.15)
 ax2.grid(axis="x", color=GRID, lw=0.4)
 ax2.set_axisbelow(True)
-ax2.set_xlabel("Δ macro AUROC vs. E0 (pts)", fontsize=6.4)
-ax2.text(0.0, n_f - 0.15, "±1.5", ha="center", va="bottom", fontsize=5.5, color=SLATE,
+ax2.set_xlabel("Δ macro AUROC vs. E0 (pts)", fontsize=6.4 * K)
+ax2.text(0.0, n_f - 0.15, "±1.5", ha="center", va="bottom", fontsize=5.5 * K, color=SLATE,
          bbox=dict(fc="white", ec="none", pad=0.5), zorder=5)
-fig.text(0.525, 0.945, "(b) Macro AUROC difference to E0", fontsize=6.9, color=INK, ha="left", va="top")
+fig.text(0.015 if STACKED else 0.525, 0.475 if STACKED else 0.945, "(b) Macro AUROC difference to E0", fontsize=6.9 * K, color=INK, ha="left", va="top")
 
 for ext in ("pdf", "png"):
     fig.savefig(OUT / f"fig_df26.{ext}", pad_inches=0.02)

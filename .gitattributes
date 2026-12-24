@@ -1,4 +1,4 @@
-# Keep the frozen pre-registration files byte-identical on every OS (SHA256SUMS.txt checks them).
-preregistration/archive/** -text
+# Keep hash-locked files byte-identical on every OS (the lock files and SHA256SUMS.txt check them).
+preregistration/** -text
 *.ipynb -text
 results/paper_run/** -text

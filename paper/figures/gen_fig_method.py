@@ -4,7 +4,8 @@
 Plain block diagram in the shared journal style (figstyle.py): square boxes, black arrows, grey = frozen teacher,
 blue = trained student, dashed = used in training only. Student stages follow timm `mobilenetv4_conv_small`
 (stem, 2 conv stages, 2 x 6 UIB blocks, 1x1 conv to 960, global pool, 1x1 head conv to 1280).
-Run: python gen_fig_method.py   (writes fig_method.pdf / .png next to this file)"""
+Run: python gen_fig_method.py   (writes fig_method.pdf / .png next to this file)
+     python gen_fig_method.py DIR   (writes fig_method.pdf to DIR only)"""
 import sys
 from pathlib import Path
 
@@ -67,7 +68,7 @@ ax.text(1.25, 3.08, "Teacher: GenD, CLIP ViT-L/14 (frozen; run once on un-augmen
 t1 = box(1.25, TY, 1.55, TH, [("ViT-L/14 encoder", FS, INK), ("24 blocks, 224 px", FS_S, SLATE)], ec=BASE)
 t2 = box(3.10, TY, 1.05, TH, [("CLS token", FS, INK), ("L2 norm", FS_S, SLATE)], ec=BASE)
 t3 = box(4.45, TY, 0.85, TH, [("Linear", FS, INK), ("2 classes", FS_S, SLATE)], ec=BASE)
-t4 = box(5.60, TY, 1.15, TH, [("Cache", FS, INK), (r"$z_t\in\mathbb{R}$", FS_S, SLATE),
+t4 = box(5.60, TY, 1.15, TH, [("Cache", FS, INK), (r"$z_t=z_\mathrm{fake}-z_\mathrm{real}$", FS_S, SLATE),
                                 (r"$f_t\in\mathbb{R}^{1024}$", FS_S, SLATE)], ec=BASE)
 for a, b in ((t1, t2), (t2, t3), (t3, t4)):
     arrow((a[0] + a[2], TY + TH / 2), (b[0], TY + TH / 2))
@@ -100,12 +101,12 @@ ax.add_patch(Rectangle((OX, OY), OW, OH, fc="white", ec=INK, lw=0.7, zorder=1))
 ax.text(OX + 0.10, OY + OH - 0.15, "Training objective", fontsize=FS, ha="left", va="center")
 ex = OX + 0.12
 ax.text(ex, 2.30, r"$\mathit{L}=\mathit{L}_{\mathrm{BCE}}(z_s,y)$", fontsize=7.4, ha="left", va="center")
-ax.text(ex, 1.92, r"$+\,\alpha T^{2} g\,\mathrm{KL}\left(\mathrm{Ber}(p_t)\,\|\,\mathrm{Ber}(p_s)\right)$",
+ax.text(ex, 1.92, r"$+\,\alpha T^{2}\langle g\,\mathrm{KL}(\mathrm{Ber}(p_t)\,\|\,\mathrm{Ber}(p_s))\rangle$",
         fontsize=7.4, ha="left", va="center")
-ax.text(ex, 1.54, r"$+\,\beta\, g\,[\,1-\cos(Pf_s,f_t)\,]$", fontsize=7.4, ha="left", va="center")
+ax.text(ex, 1.54, r"$+\,\beta\,\langle g\,[\,1-\cos(Pf_s,f_t)\,]\rangle$", fontsize=7.4, ha="left", va="center")
 ax.plot([ex, OX + OW - 0.12], [1.30, 1.30], color=MUTED, lw=0.4)
-ax.text(ex, 1.10, r"Gate $g=\mathbf{1}[\,p_t(y\mid x)\geq 0.7\,]$", fontsize=FS, ha="left", va="center")
-ax.text(ex, 0.90, "distil only where the teacher is confidently right", fontsize=FS_S, color=SLATE,
+ax.text(ex, 1.10, r"Gate $g=\mathbf{1}[\,p_t(y\mid x)\geq 0.7\,]$ (at $T=1$)", fontsize=FS, ha="left", va="center")
+ax.text(ex, 0.90, "only where the teacher is confidently right", fontsize=FS_S, color=SLATE,
         ha="left", va="center")
 ax.text(ex, 0.66, r"$p=\sigma(z/T)$, $T=2$, $\alpha=1$, $\beta=0.5$", fontsize=FS_S, ha="left", va="center")
 ax.text(ex, 0.49, "Deployed: backbone, pool and head only", fontsize=FS_S, color=SLATE, ha="left", va="center")
@@ -118,6 +119,9 @@ ax.text((s4[0] + s4[2] + OX) / 2, SY + 0.55, "$z_s$", fontsize=FS_S, ha="center"
 arrow((s5[0] + s5[2], SY - 0.02), (OX, SY - 0.02), dashed=True)
 ax.text((s5[0] + s5[2] + OX) / 2, SY + 0.03, "$Pf_s$", fontsize=FS_S, ha="center", va="bottom")
 
-for ext in ("pdf", "png"):
-    fig.savefig(HERE / f"fig_method.{ext}", pad_inches=0.0)
-print("wrote fig_method.pdf / .png")
+if len(sys.argv) > 1:
+    fig.savefig(Path(sys.argv[1]) / "fig_method.pdf", pad_inches=0.0)
+else:
+    for ext in ("pdf", "png"):
+        fig.savefig(HERE / f"fig_method.{ext}", pad_inches=0.0)
+print("wrote fig_method")

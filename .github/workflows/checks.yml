@@ -1,0 +1,29 @@
+name: checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  numbers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install numpy pandas scipy scikit-learn
+      - name: Recompute the paper's numbers and check the hashes
+        run: python analysis/check_paper_numbers.py
+      - name: Check the frozen preregistration sources
+        run: cd preregistration/archive && sha256sum -c SHA256SUMS.txt
+      - name: Test the statistics code
+        run: |
+          python analysis/test_addendum_stats.py
+          python analysis/test_h4h5_stats.py
